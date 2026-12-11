@@ -1,0 +1,262 @@
+{
+ "env": {
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "h5py": "3.16.0",
+  "mujoco": "4.1.0",
+  "code_sha": "5cdd3efe0c80ff52",
+  "seed": 20261210,
+  "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers"
+ },
+ "physics101": {
+  "trials": 3038,
+  "per_scenario": {
+   "fall": 666,
+   "liquid": 141,
+   "multi": 223,
+   "ramp": 1802,
+   "spring": 206
+  },
+  "five_views": 3037,
+  "trials_with_missing_or_unreadable_views": [
+   "ramp/w_pole_07/20_02/02 [\"Camera_1 (unreadable)\"]"
+  ],
+  "objects": 102,
+  "objects_without_mass": [
+   "p_poll_03"
+  ],
+  "mass_table_entries_without_videos": [],
+  "trials_without_mass": 4,
+  "split_counts": {
+   "train": 1933,
+   "val": 530,
+   "test": 575
+  },
+  "frame_count_spread_across_views": {
+   "median": 6.0,
+   "p95": 16.0,
+   "max": 60
+  },
+  "gate": {
+   "all_trials_found": true,
+   "all_have_mass": false,
+   "note": "objects without a mass entry keep mass=None; name mismatches are reported, not remapped"
+  }
+ },
+ "idpp": {
+  "clips": 52,
+  "per_split": {
+   "train": 16,
+   "test": 36
+  },
+  "objects": {
+   "train": [
+    "paper-box"
+   ],
+   "test": [
+    "disk",
+    "lego",
+    "pencil-box"
+   ]
+  },
+  "mu_range": [
+   0.105,
+   0.333
+  ],
+  "gate": {
+   "no_object_overlap": true,
+   "mu_in_paper_range": true
+  }
+ },
+ "physion_probe": {
+  "Dominoes": {
+   "trial": "pilot_dominoes_SJ020_d3chairs_o1plants_tdwroom-redyellow_0010",
+   "n_frames": 151,
+   "n_objects": 10,
+   "with_physics": 6,
+   "roles": [
+    "zone",
+    "target",
+    "probe",
+    "other",
+    "other",
+    "other",
+    "distractor/occluder",
+    "distractor/occluder",
+    "distractor/occluder",
+    "distractor/occluder"
+   ],
+   "mapping_rule": "ok",
+   "reproj_px_by_object": {
+    "0:cube:zone": 31.2,
+    "1:cube:target": 2.6,
+    "2:cube:probe": 1.4,
+    "3:cube:other": 15.1,
+    "4:cube:other": 7.5,
+    "5:cube:other": 15.6,
+    "6:vase_03:distractor/occluder": 4.9,
+    "7:labrador_retriever_puppy:distractor/occluder": 0.8,
+    "8:coffee_005_13:distractor/occluder": 7.0,
+    "9:b04_dog:distractor/occluder": 89.0
+   }
+  },
+  "Support": {
+   "trial": "pilot_towers_nb5_fr015_SJ030_mono0_dis0_occ0_boxroom-redyellow_0010",
+   "n_frames": 602,
+   "n_objects": 8,
+   "with_physics": 8,
+   "roles": [
+    "zone",
+    "probe",
+    "other",
+    "other",
+    "other",
+    "other",
+    "other",
+    "target"
+   ],
+   "mapping_rule": "ok",
+   "reproj_px_by_object": {
+    "0:cube:zone": 30.7,
+    "1:sphere:probe": 0.8,
+    "2:cube:other": 4.3,
+    "3:cube:other": 10.2,
+    "4:cube:other": 20.8,
+    "5:cube:other": 4.1,
+    "6:cube:other": 13.9,
+    "7:cone:target": 5.6
+   }
+  },
+  "Collide": {
+   "trial": "pilot_it2_collision_yeet_box_1_dis_1_occ_0003",
+   "n_frames": 152,
+   "n_objects": 5,
+   "with_physics": 3,
+   "roles": [
+    "zone",
+    "target",
+    "probe",
+    "distractor/occluder",
+    "distractor/occluder"
+   ],
+   "mapping_rule": "ok",
+   "reproj_px_by_object": {
+    "0:cube:zone": 65.8,
+    "1:cube:target": 2.0,
+    "2:sphere:probe": 1.0,
+    "3:coffee_001:distractor/occluder": 4.7,
+    "4:vase_laura_deko_vase_set:distractor/occluder": 136.3
+   }
+  },
+  "Contain": {
+   "trial": "pilot-containment-multi-bowl-redyellow_0022",
+   "n_frames": 247,
+   "n_objects": 8,
+   "with_physics": 6,
+   "roles": [
+    "zone",
+    "probe",
+    "other",
+    "other",
+    "other",
+    "target",
+    "distractor/occluder",
+    "distractor/occluder"
+   ],
+   "mapping_rule": "ok",
+   "reproj_px_by_object": {
+    "0:cube:zone": 25.7,
+    "1:sphere:probe": 0.6,
+    "2:bowl:other": 5.0,
+    "3:bowl:other": 11.3,
+    "4:sphere:other": 6.4,
+    "5:sphere:target": 1.9,
+    "6:atmosphere_nodo:distractor/occluder": 3.1,
+    "7:adirondack_chair:distractor/occluder": 32.5
+   }
+  },
+  "Drop": {
+   "trial": "pilot_it2_drop_sidezone_box_2_dis_2_occ_0006",
+   "n_frames": 230,
+   "n_objects": 7,
+   "with_physics": 3,
+   "roles": [
+    "zone",
+    "target",
+    "other",
+    "distractor/occluder",
+    "distractor/occluder",
+    "distractor/occluder",
+    "distractor/occluder"
+   ],
+   "mapping_rule": "ok",
+   "reproj_px_by_object": {
+    "0:cube:zone": 9.8,
+    "1:cone:target": 5.9,
+    "2:pyramid:other": 21.0,
+    "3:b04_dog:distractor/occluder": 9.6,
+    "4:07_01_001:distractor/occluder": 8.9,
+    "5:naughtone_pinch_stool_chair:distractor/occluder": null,
+    "6:amphora_jar_vase:distractor/occluder": null
+   }
+  },
+  "Roll": {
+   "trial": "pilot_it2_rollingSliding_simple_ramp_box_1_dis_1_occ-redyellow_0004",
+   "n_frames": 151,
+   "n_objects": 5,
+   "with_physics": 3,
+   "roles": [
+    "zone",
+    "other",
+    "target",
+    "distractor/occluder",
+    "distractor/occluder"
+   ],
+   "mapping_rule": "ok",
+   "reproj_px_by_object": {
+    "0:cube:zone": 65.2,
+    "1:ramp_with_platform_30:other": 51.6,
+    "2:cube:target": 0.9,
+    "3:animal_dog_rtsit_1282:distractor/occluder": 7.2,
+    "4:vase_laura_deko_vase_set:distractor/occluder": 167.8
+   }
+  },
+  "Link": {
+   "trial": "pilot_linking_nl4-8_mg-005_aCyl_bCyl_occ1_dis1_tdwroom_0017",
+   "n_frames": 452,
+   "n_objects": 12,
+   "with_physics": 10,
+   "roles": [
+    "zone",
+    "probe",
+    "other",
+    "other",
+    "other",
+    "other",
+    "other",
+    "other",
+    "other",
+    "target",
+    "distractor/occluder",
+    "distractor/occluder"
+   ],
+   "mapping_rule": "ok",
+   "reproj_px_by_object": {
+    "0:torus:zone": 51.6,
+    "1:sphere:probe": 5.6,
+    "2:cylinder:other": 0.7,
+    "3:cylinder:other": 136.9,
+    "4:torus:other": 18.6,
+    "5:torus:other": 5.9,
+    "6:torus:other": 6.3,
+    "7:torus:other": 5.7,
+    "8:torus:other": 5.0,
+    "9:torus:target": 1.7,
+    "10:atmosphere_nodo:distractor/occluder": 3.4,
+    "11:adirondack_chair:distractor/occluder": 249.9
+   }
+  },
+  "Drape": "ERR IndexError Index (0) out of range for empty dimension @ File \"h5py/_selector.pyx\", line 378, in h5py._selector.Reader.read"
+ },
+ "physion_probe_gate": false
+}
