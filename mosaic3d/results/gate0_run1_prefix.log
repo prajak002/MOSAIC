@@ -1,0 +1,133 @@
+globe21 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 395, 'coasting_consistent': 512, 'gravity_possible': 23, 'unexplained_acceleration': 0, 'force_without_contact': 109}, 0.54)}
+globe22 fail ['force_sign_check'] {'j_0_1': ({'tool_driven': 378, 'coasting_consistent': 292, 'gravity_possible': 36, 'unexplained_acceleration': 0, 'force_without_contact': 109}, 0.38)}
+globe23 fail ['urdf_mismatch', 'no_tool_driven_motion', 'unexplained_motion'] {'j_0_1': ({'tool_driven': 0, 'coasting_consistent': 1354, 'gravity_possible': 35, 'unexplained_acceleration': 0, 'force_without_contact': 420}, -1)}
+globe24 fail ['urdf_mismatch', 'no_tool_driven_motion', 'unexplained_motion'] {'j_0_1': ({'tool_driven': 0, 'coasting_consistent': 532, 'gravity_possible': 15, 'unexplained_acceleration': 0, 'force_without_contact': 166}, -1)}
+globe25 fail ['urdf_mismatch', 'no_tool_driven_motion'] {'j_0_1': ({'tool_driven': 0, 'coasting_consistent': 714, 'gravity_possible': 93, 'unexplained_acceleration': 0, 'force_without_contact': 150}, -1)}
+laptop22 fail ['urdf_mismatch'] {'j_0_1': ({'tool_driven': 960, 'coasting_consistent': 65, 'gravity_possible': 3, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.7)}
+laptop23 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 1059, 'coasting_consistent': 53, 'gravity_possible': 6, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.48)}
+laptop24 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 543, 'coasting_consistent': 398, 'gravity_possible': 57, 'unexplained_acceleration': 0, 'force_without_contact': 74}, 0.64)}
+laptop25 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 782, 'coasting_consistent': 37, 'gravity_possible': 6, 'unexplained_acceleration': 0, 'force_without_contact': 15}, 0.43)}
+laptop26 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 1143, 'coasting_consistent': 55, 'gravity_possible': 21, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.8)}
+ikea22 fail ['force_sign_check'] {'j_0_1': ({'tool_driven': 420, 'coasting_consistent': 14, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 6}, 0.68), 'j_0_2': ({'tool_driven': 482, 'coasting_consistent': 224, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 77}, 0.53)}
+ikea23 fail ['urdf_mismatch', 'force_sign_check', 'unexplained_motion'] {'j_0_1': ({'tool_driven': 479, 'coasting_consistent': 20, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 5}, 0.41), 'j_0_2': ({'tool_driven': 0, 'coasting_consistent': 571, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 190}, -1)}
+ikea24 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 309, 'coasting_consistent': 47, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.44), 'j_0_2': ({'tool_driven': 424, 'coasting_consistent': 98, 'gravity_possible': 0, 'unexplained_acceleration': 11, 'force_without_contact': 11}, 0.54)}
+ikea25 fail ['mocap_dropout', 'urdf_mismatch', 'force_sign_check', 'unexplained_motion'] {'j_0_1': ({'tool_driven': 866, 'coasting_consistent': 13, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.47), 'j_0_2': ({'tool_driven': 0, 'coasting_consistent': 478, 'gravity_possible': 3, 'unexplained_acceleration': 0, 'force_without_contact': 219}, -1)}
+foldingrule21 fail ['unexplained_motion'] {'j_0_1': ({'tool_driven': 0, 'coasting_consistent': 1037, 'gravity_possible': 0, 'unexplained_acceleration': 30, 'force_without_contact': 366}, -1), 'j_1_2': ({'tool_driven': 908, 'coasting_consistent': 73, 'gravity_possible': 0, 'unexplained_acceleration': 10, 'force_without_contact': 1}, 0.88)}
+foldingrule22 fail ['unexplained_motion'] {'j_0_1': ({'tool_driven': 0, 'coasting_consistent': 1046, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 350}, -1), 'j_1_2': ({'tool_driven': 966, 'coasting_consistent': 70, 'gravity_possible': 0, 'unexplained_acceleration': 2, 'force_without_contact': 37}, 0.97)}
+foldingrule23 error ['exception'] saic3d/rbo.py", line 57, in rb_poses
+    ids = np.array([int(r[ix[p + "id"]]) for r in R]); assert (ids == mid).all(), "marker order changes within the sequence"
+                                                              ^^^^^^^^^^^^^^^^^^
+AssertionError: marker order changes within the sequence
+
+foldingrule24 fail ['urdf_mismatch', 'unexplained_motion'] {'j_0_1': ({'tool_driven': 0, 'coasting_consistent': 1481, 'gravity_possible': 0, 'unexplained_acceleration': 4, 'force_without_contact': 520}, -1), 'j_1_2': ({'tool_driven': 645, 'coasting_consistent': 108, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 32}, 0.88)}
+foldingrule25 fail ['unexplained_motion'] {'j_0_1': ({'tool_driven': 0, 'coasting_consistent': 1315, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 454}, -1), 'j_1_2': ({'tool_driven': 720, 'coasting_consistent': 55, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 1}, 0.99)}
+foldingrule26 fail ['force_sign_check', 'unexplained_motion'] {'j_0_1': ({'tool_driven': 0, 'coasting_consistent': 497, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 147}, -1), 'j_1_2': ({'tool_driven': 384, 'coasting_consistent': 15, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.98)}
+book22 error ['exception'] saic3d/rbo.py", line 57, in rb_poses
+    ids = np.array([int(r[ix[p + "id"]]) for r in R]); assert (ids == mid).all(), "marker order changes within the sequence"
+                                                              ^^^^^^^^^^^^^^^^^^
+AssertionError: marker order changes within the sequence
+
+book23 fail ['urdf_mismatch', 'no_tool_driven_motion'] {'j_0_1': ({'tool_driven': 0, 'coasting_consistent': 420, 'gravity_possible': 93, 'unexplained_acceleration': 0, 'force_without_contact': 74}, -1)}
+book25 fail ['force_sign_check'] {'j_0_1': ({'tool_driven': 936, 'coasting_consistent': 210, 'gravity_possible': 0, 'unexplained_acceleration': 93, 'force_without_contact': 0}, 0.69)}
+book26 fail ['force_sign_check'] {'j_0_1': ({'tool_driven': 305, 'coasting_consistent': 232, 'gravity_possible': 0, 'unexplained_acceleration': 84, 'force_without_contact': 0}, 0.96)}
+book27 fail ['force_sign_check'] {'j_0_1': ({'tool_driven': 272, 'coasting_consistent': 982, 'gravity_possible': 0, 'unexplained_acceleration': 260, 'force_without_contact': 0}, 0.64)}
+pliers21 fail ['no_tool_driven_motion', 'unexplained_motion'] {'j_0_1': ({'tool_driven': 0, 'coasting_consistent': 290, 'gravity_possible': 0, 'unexplained_acceleration': 8, 'force_without_contact': 96}, -1)}
+pliers22 fail ['no_tool_driven_motion', 'unexplained_motion'] {'j_0_1': ({'tool_driven': 0, 'coasting_consistent': 328, 'gravity_possible': 0, 'unexplained_acceleration': 7, 'force_without_contact': 88}, -1)}
+pliers23 fail ['urdf_mismatch', 'no_tool_driven_motion', 'unexplained_motion'] {'j_0_1': ({'tool_driven': 0, 'coasting_consistent': 254, 'gravity_possible': 0, 'unexplained_acceleration': 6, 'force_without_contact': 74}, -1)}
+pliers24 fail ['no_tool_driven_motion', 'unexplained_motion'] {'j_0_1': ({'tool_driven': 0, 'coasting_consistent': 251, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 74}, -1)}
+pliers25 error ['exception'] d/rbo.py", line 56, in rb_poses
+    P = np.array([[float(r[ix[p + f"pose.position.{c}"]]) for c in "xyz"] for r in R]); Q = np.array([[float(r[ix[p + f"pose.orientation.{c}"]]) for c in "xyzw"] for r in R])
+                         ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: list index out of range
+
+pliers26 fail ['urdf_mismatch', 'no_tool_driven_motion', 'unexplained_motion'] {'j_0_1': ({'tool_driven': 2, 'coasting_consistent': 203, 'gravity_possible': 8, 'unexplained_acceleration': 0, 'force_without_contact': 69}, -1)}
+treasurebox21 clean [] {'j_0_1': ({'tool_driven': 908, 'coasting_consistent': 0, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.47)}
+treasurebox22 fail ['force_sign_check'] {'j_0_1': ({'tool_driven': 957, 'coasting_consistent': 73, 'gravity_possible': 3, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.48)}
+treasurebox23 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 720, 'coasting_consistent': 106, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 2}, 0.38)}
+treasurebox24 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 973, 'coasting_consistent': 35, 'gravity_possible': 26, 'unexplained_acceleration': 0, 'force_without_contact': 13}, 0.5)}
+treasurebox25 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 828, 'coasting_consistent': 94, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.49)}
+treasurebox26 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 1145, 'coasting_consistent': 8, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.35)}
+clamp22 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 433, 'coasting_consistent': 9, 'gravity_possible': 0, 'unexplained_acceleration': 1, 'force_without_contact': 0}, 0.99)}
+clamp23 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 359, 'coasting_consistent': 235, 'gravity_possible': 0, 'unexplained_acceleration': 22, 'force_without_contact': 18}, 0.96)}
+clamp24 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 130, 'coasting_consistent': 355, 'gravity_possible': 15, 'unexplained_acceleration': 0, 'force_without_contact': 99}, 0.87)}
+clamp25 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 490, 'coasting_consistent': 128, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 38}, 0.57)}
+clamp26 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 343, 'coasting_consistent': 0, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 1.0)}
+clamp27 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 627, 'coasting_consistent': 16, 'gravity_possible': 0, 'unexplained_acceleration': 3, 'force_without_contact': 11}, 1.0)}
+cardboardbox21 fail ['force_sign_check'] {'j_0_1': ({'tool_driven': 392, 'coasting_consistent': 74, 'gravity_possible': 80, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.73)}
+cardboardbox22 fail ['force_sign_check'] {'j_0_1': ({'tool_driven': 834, 'coasting_consistent': 46, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 6}, 0.59)}
+cardboardbox23 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 733, 'coasting_consistent': 106, 'gravity_possible': 1, 'unexplained_acceleration': 0, 'force_without_contact': 32}, 0.59)}
+cardboardbox24 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 596, 'coasting_consistent': 572, 'gravity_possible': 156, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.48)}
+cardboardbox25 fail ['force_sign_check'] {'j_0_1': ({'tool_driven': 416, 'coasting_consistent': 592, 'gravity_possible': 237, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.8)}
+cardboardbox26 fail ['force_sign_check'] {'j_0_1': ({'tool_driven': 548, 'coasting_consistent': 79, 'gravity_possible': 22, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.55)}
+rubikscube26 fail ['urdf_mismatch'] {'j_0_1': ({'tool_driven': 417, 'coasting_consistent': 442, 'gravity_possible': 0, 'unexplained_acceleration': 90, 'force_without_contact': 38}, 0.58)}
+tripod21 error ['exception'] 5, in load
+    model = object_model(obj, date); cam = camera(seq_dir)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/mosaic3d/rbo.py", line 88, in object_model
+    y = open(glob.glob(f"{d}/*_in.yaml")[0]).read()
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+tripod22 error ['exception'] 5, in load
+    model = object_model(obj, date); cam = camera(seq_dir)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/mosaic3d/rbo.py", line 88, in object_model
+    y = open(glob.glob(f"{d}/*_in.yaml")[0]).read()
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+tripod23 error ['exception'] 5, in load
+    model = object_model(obj, date); cam = camera(seq_dir)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/mosaic3d/rbo.py", line 88, in object_model
+    y = open(glob.glob(f"{d}/*_in.yaml")[0]).read()
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+tripod24 error ['exception'] 5, in load
+    model = object_model(obj, date); cam = camera(seq_dir)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/mosaic3d/rbo.py", line 88, in object_model
+    y = open(glob.glob(f"{d}/*_in.yaml")[0]).read()
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+tripod25 error ['exception'] saic3d/rbo.py", line 57, in rb_poses
+    ids = np.array([int(r[ix[p + "id"]]) for r in R]); assert (ids == mid).all(), "marker order changes within the sequence"
+                                                              ^^^^^^^^^^^^^^^^^^
+AssertionError: marker order changes within the sequence
+
+tripod26 error ['exception'] 5, in load
+    model = object_model(obj, date); cam = camera(seq_dir)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/mosaic3d/rbo.py", line 88, in object_model
+    y = open(glob.glob(f"{d}/*_in.yaml")[0]).read()
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+microwave01 clean [] {'j_0_1': ({'tool_driven': 396, 'coasting_consistent': 192, 'gravity_possible': 0, 'unexplained_acceleration': 17, 'force_without_contact': 7}, 0.61)}
+microwave02 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 545, 'coasting_consistent': 26, 'gravity_possible': 1, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.82)}
+microwave03 fail ['urdf_mismatch'] {'j_0_1': ({'tool_driven': 1300, 'coasting_consistent': 88, 'gravity_possible': 0, 'unexplained_acceleration': 21, 'force_without_contact': 9}, 0.57)}
+microwave04 quarantine [] {'j_0_1': ({'tool_driven': 1371, 'coasting_consistent': 5, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.58)}
+microwave05 fail ['urdf_mismatch'] {'j_0_1': ({'tool_driven': 951, 'coasting_consistent': 2, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.52)}
+ikeasmall21 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 202, 'coasting_consistent': 0, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.94), 'j_0_2': ({'tool_driven': 292, 'coasting_consistent': 13, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 1.0)}
+ikeasmall22 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 167, 'coasting_consistent': 54, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 6}, 0.86), 'j_0_2': ({'tool_driven': 218, 'coasting_consistent': 0, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.89)}
+ikeasmall23 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 197, 'coasting_consistent': 0, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.94), 'j_0_2': ({'tool_driven': 188, 'coasting_consistent': 0, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.77)}
+ikeasmall24 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 196, 'coasting_consistent': 0, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.95), 'j_0_2': ({'tool_driven': 212, 'coasting_consistent': 0, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.98)}
+ikeasmall25 fail ['force_sign_check'] {'j_0_1': ({'tool_driven': 223, 'coasting_consistent': 0, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.73), 'j_0_2': ({'tool_driven': 200, 'coasting_consistent': 30, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.36)}
+cabinet09 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 327, 'coasting_consistent': 647, 'gravity_possible': 4, 'unexplained_acceleration': 0, 'force_without_contact': 198}, 0.51), 'j_0_2': ({'tool_driven': 448, 'coasting_consistent': 143, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 16}, 0.88)}
+cabinet10 fail ['urdf_mismatch'] {'j_0_1': ({'tool_driven': 536, 'coasting_consistent': 521, 'gravity_possible': 2, 'unexplained_acceleration': 0, 'force_without_contact': 161}, 0.68), 'j_0_2': ({'tool_driven': 192, 'coasting_consistent': 128, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 3}, 0.63)}
+cabinet20 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 122, 'coasting_consistent': 235, 'gravity_possible': 0, 'unexplained_acceleration': 35, 'force_without_contact': 33}, 0.17), 'j_0_2': ({'tool_driven': 76, 'coasting_consistent': 21, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 1.0)}
+cabinet21 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 163, 'coasting_consistent': 0, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.96), 'j_0_2': ({'tool_driven': 104, 'coasting_consistent': 0, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.79)}
+cabinet22 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 543, 'coasting_consistent': 169, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 11}, 0.59), 'j_0_2': ({'tool_driven': 332, 'coasting_consistent': 0, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.77)}
+cabinet23 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 256, 'coasting_consistent': 314, 'gravity_possible': 2, 'unexplained_acceleration': 0, 'force_without_contact': 128}, 0.78), 'j_0_2': ({'tool_driven': 337, 'coasting_consistent': 30, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 0}, 0.84)}
+rubikscube27 fail ['force_sign_check'] {'j_0_1': ({'tool_driven': 876, 'coasting_consistent': 347, 'gravity_possible': 0, 'unexplained_acceleration': 5, 'force_without_contact': 34}, 0.83)}
+rubikscube28 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 902, 'coasting_consistent': 382, 'gravity_possible': 14, 'unexplained_acceleration': 0, 'force_without_contact': 40}, 0.8)}
+rubikscube29 error ['exception'] d/rbo.py", line 56, in rb_poses
+    P = np.array([[float(r[ix[p + f"pose.position.{c}"]]) for c in "xyz"] for r in R]); Q = np.array([[float(r[ix[p + f"pose.orientation.{c}"]]) for c in "xyzw"] for r in R])
+                         ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: list index out of range
+
+rubikscube30 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 795, 'coasting_consistent': 387, 'gravity_possible': 0, 'unexplained_acceleration': 0, 'force_without_contact': 98}, 0.77)}
+rubikscube31 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 724, 'coasting_consistent': 489, 'gravity_possible': 0, 'unexplained_acceleration': 31, 'force_without_contact': 47}, 0.83)}
+rubikscube32 fail ['urdf_mismatch', 'force_sign_check'] {'j_0_1': ({'tool_driven': 787, 'coasting_consistent': 604, 'gravity_possible': 0, 'unexplained_acceleration': 29, 'force_without_contact': 91}, 0.77)}
