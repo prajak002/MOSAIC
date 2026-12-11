@@ -1,0 +1,10 @@
+N1 1 0 loss 1.4765 val 30.053 mm
+N1 1 10 loss 0.8051 val 11.715 mm
+N1 1 20 loss 0.1721 val 8.533 mm
+N1 1 30 loss 0.1501 val 6.632 mm
+N1 1 40 loss 0.1865 val 6.136 mm
+N1 1 50 loss 0.0824 val 5.606 mm
+N1 1 60 loss 0.1403 val 5.128 mm
+N1 1 70 loss 0.1128 val 4.851 mm
+N1 1 79 loss 0.0533 val 4.847 mm
+N1 1 {'val': {'gauss_mm': 4.835371971130371, 'final_mm': 6.20083475112915, 'rigid_mm': 0.7814357876777649}, 'test_id': {'gauss_mm': 4.41727352142334, 'final_mm': 5.669887542724609, 'rigid_mm': 0.7995858192443848}, 'test_lo': {'gauss_mm': 8.328497886657715, 'final_mm': 11.950864791870117, 'rigid_mm': 1.0170049667358398}, 'test_hi': {'gauss_mm': 4.402058124542236, 'final_mm': 5.461953163146973, 'rigid_mm': 0.792344868183136}}

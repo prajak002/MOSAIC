@@ -1,0 +1,12 @@
+/workspace/mosaic/train.py:41: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  s.tr = nn.TransformerEncoder(nn.TransformerEncoderLayer(H, 4, 4 * H, 0.0, batch_first=True, norm_first=True), 4); s.head = nn.Linear(H, 3); return
+N4 2 0 loss 0.4487 val 16.003 mm
+N4 2 10 loss 0.2723 val 8.829 mm
+N4 2 20 loss 0.1817 val 8.226 mm
+N4 2 30 loss 0.1209 val 6.571 mm
+N4 2 40 loss 0.1356 val 5.678 mm
+N4 2 50 loss 0.0428 val 5.240 mm
+N4 2 60 loss 0.0315 val 4.552 mm
+N4 2 70 loss 0.0222 val 4.428 mm
+N4 2 79 loss 0.0166 val 4.414 mm
+N4 2 {'val': {'gauss_mm': 4.411109447479248, 'final_mm': 5.602574348449707, 'rigid_mm': 0.0005023151752538979}, 'test_id': {'gauss_mm': 4.051305770874023, 'final_mm': 5.1651434898376465, 'rigid_mm': 0.0004890697309747338}, 'test_lo': {'gauss_mm': 7.9070143699646, 'final_mm': 11.243638038635254, 'rigid_mm': 0.0005170762888155878}, 'test_hi': {'gauss_mm': 4.0233869552612305, 'final_mm': 4.953592777252197, 'rigid_mm': 0.0004853844584431499}}
