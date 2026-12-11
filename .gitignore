@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pt
+*.ckpt
+*.npz
+*.raw.avi
+viz/check/
+mosaic3d/viz/check/
+*.aux
+*.log
+!results_remote/logs/*.log
+!mosaic3d/results/*.log
+*.out
+*.synctex.gz
