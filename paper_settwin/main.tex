@@ -1,0 +1,537 @@
+% MOSAIC set-valued twin -- full manuscript, REGISTERED-REPORT form.
+% Every result table/figure in Sec. 7 is a PRE-SPECIFIED SLOT: no experiment of K1-K3 has been run.
+% The only empirical content is Sec. 3 (real RBO Gate 0 diagnostics, produced by make_fig_motivation.py).
+% Do NOT fill a "--" cell except from a sealed, logged run of the protocol in Sec. 6.
+% Citations marked "TODO-verify" were not read in full text; check them before submission (Stage 0b).
+\documentclass[acmtog,anonymous,review,nonacm]{acmart}
+\usepackage{mathtools,amssymb}
+\usepackage{booktabs,multirow,enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[capitalise,noabbrev]{cleveref}
+\graphicspath{{figs/}}
+\citestyle{acmauthoryear}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\Hc}{\mathcal{H}}
+\newcommand{\pending}{\textcolor{gray}{--}}
+\newcommand{\Amb}{A}
+\newcommand{\todoverify}[1]{#1}
+
+\begin{document}
+\title{MOSAIC: Set-Valued Physical Twins with Geometry-Propagated Mechanics\\and Calibrated Counterfactual Responses}
+\subtitle{Registered report: methods and pre-specified evaluation; results pending}
+\author{Anonymous Author(s)}
+\affiliation{\institution{Anonymous}\country{}}
+\renewcommand{\shortauthors}{Anon.}
+
+\begin{abstract}
+A video of an object being pushed, pulled or opened rarely determines the object's physics: hollow and solid
+interiors, deep and shallow drawers, light low-friction and heavy high-friction explanations can reproduce the same
+frames. Existing physical digital twins nevertheless return a single best fit. We present MOSAIC, which reconstructs
+a \emph{set} of executable simulator twins that jointly vary geometry, interior, mechanism and physical parameters, and
+which all reproduce the observation within a tolerance tuned on held-out frames.
+Our contributions are three.
+(K1)~Mass, centre of mass, inertia, collision shapes and joint anchors are \emph{derived} from each geometry hypothesis
+under declared interior and density hypotheses, so that uncertainty in reconstructed geometry propagates into
+mechanics and inconsistent combinations cannot arise.
+(K2)~For a user-specified intervention, MOSAIC returns a whole-trajectory response region whose marginal coverage is
+calibrated on \emph{real performed interventions} with the object as the exchangeable unit, over an explicitly declared
+object-and-intervention population; queries outside that population are labelled uncalibrated.
+(K3)~MOSAIC selects the next view, measurement or interaction that minimises the expected ambiguity of the
+\emph{queried} response, evaluated under an information-isolated retrospective protocol.
+We additionally report, as diagnostics, labels for ambiguity within the represented twin set, solver sensitivity from a
+numerical-convergence ladder, and a stability-gated ranking of which unknown would most reduce ambiguity.
+\textbf{This manuscript is a registered report.} Methods, datasets, metrics and falsification criteria are fixed in
+advance; the results of K1--K3 have not yet been obtained and all corresponding tables are empty slots. The only
+empirical content is a motivation study on the RBO articulated-object dataset, where a pre-registered single-twin
+system-identification gate failed on 76 of 78 sequences.
+\end{abstract}
+
+\begin{teaserfigure}
+\centering
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{1.4cm}
+\textsc{Teaser slot (pending, Experiment A).}\\[2pt]
+Real observation of a drawer being pulled slowly $\rightarrow$ three response-equivalence classes of executable twins
+(shallow/low-friction, deep/high-friction, Stribeck latch), rendered as Gaussian ghosts with trajectory tubes for the
+query ``pull fast''; the calibrated response region; the selected disambiguating action (``side view'') and the
+collapsed set after it is revealed. To be rendered only from a sealed run of \cref{sec:protocol}.
+\vspace{1.4cm}}}
+\caption{Pre-specified teaser. No content is shown because no K1--K3 experiment has been run.}
+\label{fig:teaser}
+\end{teaserfigure}
+
+\maketitle
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+Physical digital twins reconstructed from video promise counterfactual prediction: what happens if the drawer is
+pulled faster, the box is pushed from the other side, or the ramp is steeper. Recent systems reconstruct articulated
+or deformable objects and identify their parameters from video and force
+\cite{phystwin,forcetwin,haptwin,videophysedit}. All of them return a single twin.
+
+The single twin hides a basic fact: the observation usually does not determine the answer to the counterfactual
+query. Several of these works state this explicitly. ForceTwin notes that its decomposition of measured force into
+inertial, frictional and residual terms ``is not generally unique'' \cite{forcetwin}; VideoPhysEdit notes that a 2D
+observation can be explained by ``different combinations of scene geometry, 3D states, and physical parameters''
+before selecting one \cite{videophysedit}. PhysCast formalises the consequence for dynamical systems: the
+\emph{response ambiguity} of a query over all observation-consistent states bounds any predictor's worst-case error
+from below \cite{physcast}. PhysCast evaluates this on PDE fields and notes that certifying it on physical systems
+requires dedicated physical experiments.
+
+We study the analogous problem for rigid and articulated objects reconstructed from real video, where the unknowns
+are not only parameters but also geometry (unseen depth, interior) and mechanism (joint type and axis). Our own
+attempt at single-twin identification on real data illustrates the problem (\cref{sec:motivation}): on the RBO
+dataset \cite{rbo}, a pre-registered quality gate for a single moving-joint twin passed only 2 of 78 sequences, and the
+diagnostics point to structural ambiguity (geometry offsets, moving bases, velocity-dependent friction) rather than
+noise.
+
+MOSAIC therefore represents the answer as a \emph{set}. Its three contributions are:
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{K1, geometry-propagated mechanics.} Each twin's mechanics are computed from its geometry under a
+declared interior hypothesis (solid, shell, shell~+~lump) and a declared density prior, so that geometric
+uncertainty reaches the dynamics consistently (\cref{sec:k1}).
+\item \textbf{K2, calibrated counterfactual regions.} Whole-trajectory regions with split-conformal coverage over a
+declared population of objects and interventions, calibrated on real performed interventions with the object as the
+exchangeable unit (\cref{sec:k2}).
+\item \textbf{K3, response-targeted disambiguation.} Selection of the view, measurement or interaction that minimises
+the expected ambiguity of the queried response, with an information-isolated evaluation (\cref{sec:k3}).
+\end{itemize}
+We do not claim that set-valued prediction, conformal prediction, ensembles or active identification are new; we claim
+their combination into executable twins whose mechanics follow from geometry, and its evaluation against real
+counterfactual outcomes. We claim no guarantee beyond marginal coverage over the declared population.
+
+%=====================================================================
+\section{Related work}
+%=====================================================================
+\paragraph{Physical twins from observation.}
+PhysTwin reconstructs deformable objects as spring--mass systems from three RGB-D views and predicts held-out real
+interactions \cite{phystwin}. ForceTwin identifies inertia, friction and damping of articulated objects from a
+force-sensing gripper with a neural residual and reports real closing-time errors \cite{forcetwin}; HapTwin
+identifies articulated dynamics from fingertip force with learned potential and friction terms \cite{haptwin}.
+VideoPhysEdit inverts rigid scenes from monocular video in PyBullet for physically edited video generation
+\cite{videophysedit}; its companion benchmark PhyCoVE includes 25 real performed edits \cite{phycove}. VPTwin
+randomises agent-chosen parameter ranges for robot decisions \cite{vptwin}; a probabilistic physics twin samples mass,
+friction and centre of mass from priors for placement stability in simulation \cite{probtwin}; PhysGS-Bayes infers
+material posteriors without dynamics \cite{physgsbayes}; Phys2Real fuses VLM and policy estimates of the centre of mass
+\cite{phys2real}. FreeArtGS recovers two-part articulation from monocular RGB-D without physics \cite{freeartgs}.
+None of these represents a set of executable twins over geometry, mechanism and parameters, and none measures coverage
+of counterfactual predictions on real outcomes.
+
+\paragraph{Ambiguity and identifiability.} PhysCast defines observational equivalence, response ambiguity and its
+minimax floor, and designs sensors along $\ker O\setminus\ker R$ in the linear case \cite{physcast}. We use its
+ambiguity notion directly and extend the setting to structural hypotheses over geometry and mechanism, nonlinear
+contact dynamics, and real outcomes.
+
+\paragraph{Uncertainty in radiance fields.} Bayes' Rays estimates spatial uncertainty through a Laplace approximation
+over a deformation field \cite{bayesrays}; FisherRF selects views by expected information gain on appearance
+\cite{fisherrf}; view-structured conformal prediction calibrates colour \cite{viewcp}. None samples geometry
+hypotheses; our geometry sampler (\cref{sec:geom}) builds on the Bayes' Rays construction.
+
+\paragraph{Active identification.} ASID and SPI-Active select robot excitations by A-optimal Fisher criteria on
+parameters \cite{asid,spiactive}. K3 instead targets the ambiguity of a user query, handles discrete structural
+hypotheses, and includes views and measurements.
+
+\paragraph{Conformal prediction for trajectories.} CopulaCPTS and related methods calibrate multi-step regions with
+whole trajectories as exchangeable units \cite{copulacpts,cptraj}. Two-layer hierarchical conformal methods treat
+grouped data \cite{dunn}. Because interventions on one object are dependent, our unit is the object.
+
+%=====================================================================
+\section{Motivation: single-twin identification on real data}
+\label{sec:motivation}
+%=====================================================================
+Before this work we pre-registered a single-twin identification study on RBO \cite{rbo}: 78 sequences of humans
+manipulating 14 articulated objects with motion capture and a wrist force/torque sensor. A Gate~0 data-quality check,
+with criteria frozen before running, required forward-kinematics marker error below 5\,mm, a static base, and a
+physically signed fit $\tau = I\ddot q + b\dot q + f_c\tanh(\dot q/\epsilon)+c$ with $I>0$, $b\ge0$.
+\textbf{The gate failed}: 2 sequences clean, 1 quarantined, 73 failed, 2 unusable (no force file). We report this
+failure unchanged. Post-hoc diagnostics (\cref{fig:motivation}), which do not alter the gate, show:
+\begin{itemize}[leftmargin=*,nosep]
+\item Refitting the joint coordinate per frame reduces the median marker error only from 4.2 to 3.7\,mm across 68
+sequences, and not at all for the large-error sequences (\cref{fig:motivation}a): the error is in the object model's
+geometry, not in the joint state.
+\item Across 72 joint fits at zero time lag, the identified viscous coefficient is negative in 43
+(\cref{fig:motivation}b), and prismatic fits favour Stribeck-like friction; median $R^2$ is 0.49.
+\item The object base moves in most sequences (48 of 76), and no consistent force/motion clock lag explains the residual.
+\end{itemize}
+These are the symptoms that set-valued twins target: geometry hypotheses that the observation does not pin down,
+friction models whose parameters trade off, and identifiability that varies per object. They motivate, but do not
+evaluate, MOSAIC.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_motivation}
+\caption{Real RBO Gate~0 diagnostics (diagnostic only; the pre-registered criteria are unchanged and the gate failed).
+(a) Forward-kinematics marker error with dataset joint values vs.\ per-frame refitted values; points on the diagonal
+mean the joint state is not the cause. (b) Identified viscous coefficient vs.\ fit quality; negative values are
+physically invalid for the declared friction model.}
+\label{fig:motivation}
+\end{figure}
+
+%=====================================================================
+\section{Problem formulation}
+\label{sec:formulation}
+%=====================================================================
+An executable twin is $T=(G,h,M,\theta,x_0)$: per-part visual and collision geometry $G$ (Gaussians and a watertight
+surface), an interior hypothesis $h$, a mechanism $M$ (parts, joint graph with types, axes, origins and limits,
+contact pairs), physical parameters $\theta$ (densities or a mass scale, Coulomb/Stribeck friction, damping,
+restitution), and the initial state $x_0$. Simulation with engine $e$ gives
+$x_{t+1}=\mathcal S_e(x_t,u_t,b_t;\Phi(G,h,M,\theta),\theta)$, where measured force $u$ and base motion $b$ are inputs
+and $\Phi$ computes mechanics from geometry (\cref{sec:k1}). The observation is
+$y=\mathcal R(G,M,x_{0:T};\text{cams})+\varepsilon$ plus optional force and motion capture.
+
+Given a hypothesis class $\Hc$ and feasible set $\mathbb F$ (physical bounds, centre of mass inside the hull, joint
+axes consistent with part boundaries), the observation-consistent set is
+\begin{equation}
+\E_\varepsilon(y)=\{T\in\Hc\cap\mathbb F:\ \ell(T;y)\le \ell^*+\varepsilon\},
+\end{equation}
+with $\varepsilon$ tuned on held-out frames and views of development objects only. MOSAIC represents it by a weighted
+finite set $\T=\{(T_k,w_k)\}$. For an intervention with descriptor $\xi$, each twin predicts a part-pose trajectory
+$\hat Y_k(\xi)$. We use the trajectory distance $d(Y,Y')=\max_t\|\mathrm{pose}(Y_t)-\mathrm{pose}(Y'_t)\|_W$ and the
+represented ambiguity
+\begin{equation}
+\Amb_\T(\xi)=\max_{k,l}\, d(\hat Y_k(\xi),\hat Y_l(\xi)).
+\end{equation}
+If every member of $\T$ lies in $\E_\varepsilon\cap\Hc$, then $\Amb_\T(\xi)\le\Delta_\Hc(\xi)$, the ambiguity over the
+whole class (PhysCast's $\Delta_{\text{amb}}$ restricted to $\Hc$ \cite{physcast}). Hence a large represented ambiguity is
+a sound lower bound, while a small one is not a proof of determinacy (\cref{sec:labels}).
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[node distance=4mm and 5mm, every node/.style={font=\footnotesize},
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, text width=24mm, fill=white},
+  arr/.style={-{Latex[length=2mm]}, thick}]
+\node[box] (obs) {Observation\\video (+F/T, mocap)};
+\node[box, right=of obs] (geo) {A. Geometry\\posterior $\{G_j\}$};
+\node[box, right=of geo] (mech) {B. Mechanism\\hypotheses $\{M_i\}$};
+\node[box, right=of mech] (phi) {C. Derived mechanics\\$\Phi(G,h,M,\rho)$};
+\node[box, right=of phi] (set) {Twin set $\T$\\$\ell\le\ell^*+\varepsilon$};
+\node[box, below=7mm of set] (cf) {D. Counterfactual\\rollouts $\hat Y_k(\xi)$};
+\node[box, left=of cf] (cal) {E. Calibration (K2)\\region $C(\xi)$, labels};
+\node[box, left=of cal] (act) {F. Disambiguation (K3)\\$a^*$};
+\node[box, left=of act] (rend) {G. Renderer\\ghosts, tubes};
+\draw[arr] (obs)--(geo); \draw[arr] (geo)--(mech); \draw[arr] (mech)--(phi); \draw[arr] (phi)--(set);
+\draw[arr] (set)--(cf); \draw[arr] (cf)--(cal); \draw[arr] (cal)--(act); \draw[arr] (act)--(rend);
+\draw[arr, dashed] (act.north) |- ++(0,4mm) -| node[pos=0.25,above]{reveal selected evidence} (obs.south);
+\end{tikzpicture}
+\caption{MOSAIC pipeline. Mechanics are computed, not estimated independently (K1); regions are calibrated on real
+interventions (K2); selected evidence is revealed and the set is rebuilt (K3).}
+\label{fig:method}
+\end{figure*}
+
+%=====================================================================
+\section{Method}
+%=====================================================================
+\subsection{Geometry posterior}
+\label{sec:geom}
+We reconstruct the object with 3D Gaussian splatting \cite{gsplat} and place a Laplace approximation over a
+low-dimensional per-part deformation field in the manner of Bayes' Rays \cite{bayesrays}. Unlike Bayes' Rays, we
+\emph{sample}: draws are restricted to directions the data do not constrain (approximate Fisher null space) and to
+occluded volume, and a draw is kept only if its held-out-view rendering loss stays within the tolerance tuned on
+development objects. Unobserved regions may additionally be completed by symmetry or a generative shape prior; such
+hypotheses are flagged \emph{prior-driven}. The output is $J$ weighted geometry hypotheses (planned $J\in[8,32]$).
+
+\subsection{Mechanism hypotheses}
+Parts and joints are fitted from tracks (in the spirit of FreeArtGS \cite{freeartgs}); joint types are compared by
+BIC, and all types within $\Delta\mathrm{BIC}\le6$ are kept, with axis uncertainty from a bootstrap. When force and
+motion capture are present, the moving base is a measured kinematic input and friction follows a Stribeck model
+$f=[f_c+(f_s-f_c)e^{-(\dot q/v_s)^2}]\tanh(\dot q/\epsilon)+b\dot q$ with $b\ge0$, as motivated by
+\cref{sec:motivation}.
+
+\subsection{K1: geometry-propagated mechanics}
+\label{sec:k1}
+For part $k$ with region $\Omega_k(G,h)$ and density field $\rho$,
+\begin{equation}
+m=\int_{\Omega_k}\!\rho\,dV,\quad c=\tfrac1m\int_{\Omega_k}\!\rho\,x\,dV,\quad
+I=\int_{\Omega_k}\!\rho\,(\|x-c\|^2 I_3-(x-c)(x-c)^\top)\,dV.
+\end{equation}
+Interior hypotheses are \emph{solid}, \emph{shell} of thickness $t\in[t_{\min},t_{\max}]$, and \emph{shell+lump}
+with an ellipsoidal mass $m_\ell$ at an interior point $p_\ell$. Densities are piecewise constant with log-uniform
+priors per material class, ranges declared in advance; measured masses condition the prior exactly
+($\rho=m_{\text{meas}}/V_{\text{eff}}$). Integrals are evaluated in closed form over the triangulated surface; collision
+shapes come from a convex decomposition of each $G_j$; joint anchors are snapped to part boundaries.
+
+Each derived quantity receives a status, reported per object: \emph{geometry-derived} (volume, collision shapes, centre
+of mass and $I/m$ under uniform density), \emph{density-dependent} ($m$, absolute $I$, non-uniform centre of mass),
+\emph{measured}, \emph{identified} (bounded profile likelihood, e.g.\ effective inertia with force), and
+\emph{unidentifiable} (Fisher null space, e.g.\ absolute mass without force or scale). K1 asserts geometric and
+kinematic consistency of every twin and propagation of density and interior uncertainty through the declared class;
+physical correctness is claimed only for measured or identified quantities.
+
+\subsection{Twin-set construction and adequacy}
+\label{sec:sampling}
+The sampler enumerates the discrete strata $(G_j,h,M_i)$; within each, $R$ independent CMA-ES restarts \cite{cmaes}
+search $\theta$ using batched simulation with tracks, motion capture and force as the inexpensive likelihood, and the
+best candidates are re-scored with the rendering loss. Twins with $\ell\le\ell^*+\varepsilon$ are accepted, weighted by
+a tempered $e^{-\ell}$, and clustered into response-equivalence classes ($T\sim_Q T'$ iff $d(\hat Y,\hat Y')\le\tau$
+for all queries in a default set $Q$), keeping at most $K$ per class.
+
+Because a finite set can miss modes, every run reports four adequacy diagnostics: (D1) saturation of $\Amb_\T$ and of
+the number of classes as $R$ doubles; (D2) a Good--Turing estimate of unseen class mass \todoverify{\cite{goodturing}};
+(D3) an adversarial probe that maximises $d(\hat Y_q(T),\hat Y_q(T_{\text{ref}}))$ subject to
+$\ell(T)\le\ell^*+\varepsilon$ from eight seeds and adds any twin found; and (D4) the conformal inflation $\hat q$ of
+\cref{sec:k2}, where $\hat q\gg1$ indicates systematic misses by the represented sets.
+
+\subsection{K2: calibrated counterfactual regions}
+\label{sec:k2}
+\paragraph{Declared population.} Before calibration we fix an object population $P_O$, an intervention family $\Xi$
+with a descriptor space, and a query distribution $P_{\Xi\mid O}$, and record the hash of this declaration. The
+guarantee is
+\begin{equation}
+\Pr\big(Y(O,\xi)\in C(O,\xi)\big)\ \ge\ 1-\beta,\qquad O\sim P_O,\ \xi\sim P_{\Xi\mid O},
+\end{equation}
+marginal over calibration objects, the test object and the query. It states nothing about a particular object, a
+particular $\xi$, or any $\xi\notin\Xi$; such queries are answered with the twin set and labelled \emph{uncalibrated}.
+
+\paragraph{Unit and score.} Interventions on one object are dependent, so each calibration object contributes
+exactly one score, from one intervention drawn once from $P_{\Xi\mid O}$ with a seed fixed in the declaration. We do not
+average quantiles over repeated draws. With normaliser
+$\sigma(O,\xi)=\max(\sigma_{\min},\mathrm{median}_k\,d(\hat Y_k,\hat Y_{\text{med}}))$, computed from the twins alone,
+the score is $s=\min_k d(Y,\hat Y_k)/\sigma$ and the region is
+\begin{equation}
+C(\xi)=\textstyle\bigcup_k\{Y:\ d(Y,\hat Y_k)\le\hat q\,\sigma\},
+\end{equation}
+with $\hat q$ the $\lceil(1-\beta)(n+1)\rceil$-th smallest of the $n$ calibration scores. The maximum over time yields
+joint coverage over the horizon. Stratified (Mondrian) calibration by descriptor bin is used only for bins with at least
+20 calibration objects. A two-layer hierarchical variant \cite{dunn} that uses all interventions per object is reported
+separately with its own, weaker, guarantee.
+
+\paragraph{Leakage.} Objects are split by object identity and source group into development, calibration and test
+sets; every recording of an object stays in one split. All tolerances, normalisers, sampler settings and descriptor
+rules are chosen on development objects only; test data are read once through a sealed loader.
+
+\subsection{Determinacy and solver-sensitivity labels}
+\label{sec:labels}
+For each query we report one of: \emph{ambiguous} ($\Amb_\T>\tau$; a sound lower bound within $\Hc$);
+\emph{determined within the represented set} ($\Amb_\T\le\tau$ and the adversarial probe D3 found no counterexample);
+\emph{determined within the set, unprobed}; \emph{solver-sensitive}; or \emph{uncalibrated}. ``Physically determined''
+is never claimed. For one representative per response class we compute a convergence ladder: time-step refinement
+($\delta_{\mathrm{dt}}=d(\hat Y_h,\hat Y_{h/2})$, $\delta'_{\mathrm{dt}}=d(\hat Y_{h/2},\hat Y_{h/4})$, converged if
+$\delta'_{\mathrm{dt}}\le\tau_{\text{num}}$ and $\delta'_{\mathrm{dt}}\le\tfrac12\delta_{\mathrm{dt}}$), solver
+iteration and tolerance refinement $\delta_{\text{it}}$, integrator swap $\delta_{\text{int}}$, and cross-engine
+difference $\delta_{\text{eng}}$ between MuJoCo \cite{mujoco} and a second engine \todoverify{\cite{newton}}. A query is
+solver-sensitive if $\max(\delta'_{\mathrm{dt}},\delta_{\text{it}},\delta_{\text{int}},\delta_{\text{eng}})>\kappa\max(\Amb_\T,\tau)$.
+Engine disagreement is reported as sensitivity to solver choice, not as error of either engine.
+
+\subsection{Diagnostic: which unknown matters}
+Geometry, mechanism and parameters are dependent under the posterior (density compensates volume; friction
+compensates joint placement), so Sobol indices do not sum to one \todoverify{\cite{kucherenko}} and Shapley effects
+\todoverify{\cite{owen,song}} split shared variance by convention rather than cause. We therefore show only the
+\emph{value of knowing} $R_X=1-\mathbb E_X[\Amb(\T\mid X)]/\Amb(\T)$ for $X\in\{G,M,\theta\}$, i.e.\ the expected
+fraction of ambiguity removed if $X$ were revealed, computed by exact grouping on the finite set. The ranking is shown
+only if it is stable under twin bootstrap, all six orderings of the sequential variance decomposition, and $\theta$
+cluster counts $\{4,8,16\}$; otherwise ``no dominant source'' is shown. No percentages are displayed. Model-form error
+cannot be attributed per query before the outcome is observed; it appears only as a population-level coverage deficit.
+
+\subsection{K3: response-targeted disambiguation}
+\label{sec:k3}
+Candidates $a$ are views, measurements or interactions with cost $C(a)$. Each candidate partitions $\T$ into cells
+$\{\T^a_c\}$ of twins whose \emph{predicted observations} of $a$ agree within observation noise (rendered images for a
+view, trajectories and forces for an interaction, a value for a measurement). We select
+\begin{equation}
+a^*=\arg\max_a\Big[\Amb_q(\T)-\textstyle\sum_c P(c\mid a)\,\Amb_q(\T^a_c)\Big]-\lambda C(a),
+\end{equation}
+with $P(c\mid a)$ the weight of cell $c$. This targets the queried response $q$, applies to discrete structural
+hypotheses and non-Gaussian sets, and requires no Fisher information; it reduces to response-targeted sensor
+selection in the spirit of PhysCast in the linear case. Maximising raw disagreement of the experiment's own outcome is
+kept as an ablation, since it can select experiments irrelevant to $q$.
+
+%=====================================================================
+\section{Data}
+\label{sec:data}
+%=====================================================================
+\Cref{tab:data} lists the planned data. Conformal coverage requires the object as unit, so K2 needs datasets with many
+objects; RBO's 14 objects suffice only for case studies. Physics~101 is the primary rigid K2 dataset, subject to
+licence clarification \cite{phys101}. Hoi! is the primary articulated dataset if its download is confirmed
+\todoverify{\cite{hoi}}. PhyCoVE's real edits serve as an external test \cite{phycove}. Our own capture provides
+independently measured mass (scale), centre of mass (two-point suspension) and one moment of inertia (trifilar
+pendulum) for at least 20 objects, including at least six hidden-lump pairs and four hidden-depth drawers. Synthetic
+scenes rendered with ground truth test correctness of sets, labels and diagnostics and are never used as real
+validation.
+
+\begin{table}[t]
+\caption{Planned datasets. Availability checks are part of Stage~0b and are not yet complete.}
+\label{tab:data}
+\footnotesize
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Dataset & Objects & Real interventions & Role\\
+\midrule
+Physics 101 & 101 & scenario and angle changes & rigid K1, K2\\
+Hoi! & 381 parts & cross-embodiment & articulated K2, K3\\
+RBO & 14 & 4--7 F/T sequences each & case studies\\
+PhyCoVE (real) & $\approx$20 groups & 25 performed edits & external K2 test\\
+Own capture & $\ge$26 & probe library + measured $m,c,I$ & K1, K3, demos\\
+Synthetic & unlimited & exact & correctness only\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Pre-registered protocol}
+\label{sec:protocol}
+%=====================================================================
+\paragraph{Systems.} S1 single best-fit twin; S2 parameter-only ensemble with fixed geometry and mechanism; S3 geometry
+samples used for rendering only, mechanics from the mean mesh; S4 joint set with derived mechanics (K1); S5 S4 with
+object-level calibration (K2); S6 S5 with disambiguation (K3). External baselines where code is available: VideoPhysEdit
+point inversion \cite{videophysedit}, NNLS point twins in the style of ForceTwin \cite{forcetwin}, range randomisation in
+the style of VPTwin \cite{vptwin}, and a deep ensemble of learned dynamics. Every set-valued system receives the same
+conformal step, so that only the base set differs.
+
+\paragraph{Metrics, fixed in advance.} Coverage at $1-\beta\in\{0.8,0.9,0.95\}$ with Clopper--Pearson intervals; region
+size (mean tube radius); error of the set median; for K1, coverage of measured $m,c,I$ by the twin set; for K3,
+reduction of $\Amb_q$ and of realised error per revealed item; runtime.
+
+\paragraph{Splits.} At least 40 calibration and 40 test objects on Physics~101 (coverage interval about $\pm10$ points
+at $n=40$, stated). Objects are split by group with a fixed seed; test data are sealed.
+
+\paragraph{K3 information isolation.} A broker process holds all recordings. Before selection the planner sees only
+ex-ante descriptors: embodiment, action class, contact region annotated on the first frame before motion, and camera
+intrinsics/extrinsics, never frames, measured forces or measurement values. For each test object a target query, never
+in the candidate pool, is withheld. At each step the planner commits its choice and a state hash to a log, the broker
+reveals only the chosen recording, the set is rebuilt, and $\Amb_q$, region size and median are recorded. The target
+outcome is unsealed only at scoring. An audit reconstructs each decision from the log; any serve of the target or of
+unchosen candidates invalidates the run. Baselines: random, fixed order, parameter A-optimal \cite{asid}, raw
+disagreement, and appearance-EIG views \cite{fisherrf}. Sensitivity to the nominal action is tested with $\pm20\%$ speed
+and $\pm2$\,cm contact perturbations.
+
+\paragraph{Falsification criteria.}
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{K1} fails if S4's sets cover measured $(m,c,I)$ no better than S3's; or if, on inertia- or
+contact-sensitive queries, S4+conformal is not narrower at equal coverage than S3+conformal (paired bootstrap over
+objects); or if S4 fails to keep both hypotheses of an indistinguishable hidden-lump pair, or to separate a
+distinguishable one.
+\item \textbf{K2} fails if test coverage of S5 is below $1-\beta-0.05$ with the Clopper--Pearson interval excluding
+$1-\beta$; or if S5 is not narrower than S2+conformal at equal coverage.
+\item \textbf{K3} fails if after one and two steps the paired 95\% interval of the reduction in $\Amb_q$ relative to random
+includes zero; or if realised error does not decrease; or if coverage falls below the K2 level after the update.
+\item \textbf{Labels} fail on synthetic data if solver-sensitive fires on fewer than 80\% of injected solver changes
+exceeding $\tau$ or on more than 10\% of converged cases; the miss rate of ``determined within the set'' under removal of
+the true hypothesis region is reported with and without D3.
+\item \textbf{Sampler} fails if response-hull recall against dense-grid ground truth is below 0.9 on the multimodal
+synthetic scenes.
+\item \textbf{Diagnostic} ranking fails if Kendall's $\tau$ between predicted $R_X$ and the realised reduction from
+actually revealing $X$ has a 95\% interval containing zero.
+\end{itemize}
+Shift (longer horizon, changed ramp angle, held-out categories) is reported without any coverage claim.
+
+%=====================================================================
+\section{Results (pending)}
+\label{sec:results}
+%=====================================================================
+\noindent\fbox{\parbox{0.96\linewidth}{\small\textbf{No K1--K3 result has been obtained.} The tables below are
+pre-specified slots. Each cell is to be filled only from a sealed, logged run of \cref{sec:protocol}; negative
+results will be reported in the same tables.}}
+
+\begin{table}[h]
+\caption{K2: real test coverage and region size on Physics~101 test objects at $1-\beta=0.9$ (pending).}
+\label{tab:k2}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+System & Coverage & 95\% CI & Mean radius (mm) & Median err.\ (mm)\\
+\midrule
+S1 + conformal & \pending & \pending & \pending & \pending\\
+S2 + conformal & \pending & \pending & \pending & \pending\\
+S3 + conformal & \pending & \pending & \pending & \pending\\
+S4 uncalibrated & \pending & \pending & \pending & \pending\\
+S5 (ours) & \pending & \pending & \pending & \pending\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\caption{K1: coverage of independently measured mass, centre of mass and inertia on own-capture objects (pending).}
+\label{tab:k1}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+System & $m$ covered & $c$ covered & $I$ covered\\
+\midrule
+S1 point twin & \pending & \pending & \pending\\
+S3 geometry for rendering only & \pending & \pending & \pending\\
+S4 derived mechanics (ours) & \pending & \pending & \pending\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\caption{K3: reduction of target-query ambiguity after 1 and 2 revealed items, relative to random (pending).}
+\label{tab:k3}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Selector & $\Delta\Amb_q$ @1 & $\Delta\Amb_q$ @2 & Realised err.\ @2\\
+\midrule
+Random & 0 (ref.) & 0 (ref.) & \pending\\
+Fixed order & \pending & \pending & \pending\\
+Parameter A-optimal & \pending & \pending & \pending\\
+Raw disagreement & \pending & \pending & \pending\\
+Ours & \pending & \pending & \pending\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Planned qualitative results.} (A) Hidden-depth drawers; (B) hidden-lump pairs; (C) ramp-angle
+counterfactuals with real outcomes inside or outside the calibrated tube; (D) the planner choosing between a view and
+an interaction; (E) a solver-sensitive contact-rich case; (F) a gallery of coverage misses with the value-of-knowing
+diagnostic.
+
+%=====================================================================
+\section{Limitations}
+%=====================================================================
+The guarantee is marginal over a declared population and does not hold under shift or for individual objects. The
+twin set is only as good as the hypothesis class $\Hc$; interiors outside solid/shell/lump, deformation, fluids and
+internal moving parts are model-form error that K2 can expose only at population level. ``Determined within the
+represented set'' can be wrong if the sampler misses a mode; D1--D3 reduce but do not eliminate this risk. Coverage
+estimates with 40 test objects have wide intervals. The value-of-knowing diagnostic is not a causal decomposition.
+Retrospective K3 evaluation is limited to interactions that were actually recorded. Rendering bakes in lighting.
+Finally, the motivation study reports a failed gate on one dataset; it suggests but does not establish that set-valued
+twins are needed elsewhere.
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+We have specified a physical twin that returns the set of explanations an observation allows, derives each
+explanation's mechanics from its geometry, calibrates counterfactual regions on real interventions, and asks for the
+evidence that would most reduce the ambiguity of the user's question. The protocol and its falsification criteria are
+fixed before any result; the experiments of \cref{sec:results} will decide whether these claims hold.
+
+%=====================================================================
+\begin{thebibliography}{99}
+\bibitem[Yu and Wang(2026)]{physcast} Yu and Wang. 2026. PhysCast. arXiv:2612.13403. % TODO full title/initials
+\bibitem[ForceTwin(2026)]{forcetwin} ForceTwin. 2026. arXiv:2609.21751. % TODO authors
+\bibitem[HapTwin(2026)]{haptwin} HapTwin. 2026. arXiv:2611.41593. % TODO authors
+\bibitem[VideoPhysEdit(2026)]{videophysedit} VideoPhysEdit. 2026. arXiv:2609.35134. % TODO authors
+\bibitem[PhyCoVE(2026)]{phycove} PhyCoVE. 2026. arXiv:2611.29184. % TODO authors
+\bibitem[VPTwin(2026)]{vptwin} VPTwin. 2026. arXiv:2609.33104. % TODO authors
+\bibitem[Probabilistic twin(2026)]{probtwin} Probabilistic physics twin. 2026. arXiv:2610.19336. % TODO
+\bibitem[PhysGS-Bayes(2025)]{physgsbayes} PhysGS. 2025. arXiv:2511.18570. % TODO
+\bibitem[Phys2Real(2025)]{phys2real} Phys2Real. 2025. arXiv:2510.11689. % TODO
+\bibitem[FreeArtGS(2026)]{freeartgs} FreeArtGS. 2026. arXiv:2603.22102. % TODO
+\bibitem[Jiang et al.(2025)]{phystwin} H.~Jiang et al. 2025. PhysTwin. arXiv:2503.17973.
+\bibitem[Mart\'{\i}n-Mart\'{\i}n et al.(2019)]{rbo} R.~Mart\'{\i}n-Mart\'{\i}n, C.~Eppner, O.~Brock. 2019. The RBO dataset of articulated objects and interactions. IJRR.
+\bibitem[Goli et al.(2024)]{bayesrays} L.~Goli et al. 2024. Bayes' Rays. CVPR. arXiv:2309.03185.
+\bibitem[Jiang et al.(2024)]{fisherrf} W.~Jiang et al. 2024. FisherRF. ECCV. arXiv:2311.17874.
+\bibitem[View-CP(2026)]{viewcp} View-structured conformal prediction for 3DGS. 2026. arXiv:2609.10307. % TODO
+\bibitem[Memmel et al.(2024)]{asid} M.~Memmel et al. 2024. ASID. ICLR. arXiv:2404.12308.
+\bibitem[SPI-Active(2025)]{spiactive} SPI-Active. 2025. arXiv:2505.14266. % TODO authors
+\bibitem[Sun and Yu(2024)]{copulacpts} S.~Sun, R.~Yu. 2024. Copula conformal prediction for multi-step time series forecasting. ICLR. arXiv:2212.03281.
+\bibitem[CP-Traj(2025)]{cptraj} CP-Traj. 2025. arXiv:2508.13362. % TODO
+\bibitem[Dunn et al.(2022)]{dunn} R.~Dunn, L.~Wasserman, A.~Ramdas. Distribution-free prediction sets for two-layer hierarchical models. JASA. % TODO-verify
+\bibitem[Owen(2014)]{owen} A.~B.~Owen. 2014. Sobol' indices and Shapley value. SIAM/ASA JUQ. % TODO-verify
+\bibitem[Song et al.(2016)]{song} E.~Song, B.~L.~Nelson, J.~Staum. 2016. Shapley effects for global sensitivity analysis. SIAM/ASA JUQ. % TODO-verify
+\bibitem[Kucherenko et al.(2012)]{kucherenko} S.~Kucherenko et al. 2012. Estimation of global sensitivity indices for models with dependent variables. Comput.\ Phys.\ Commun. % TODO-verify
+\bibitem[Good(1953)]{goodturing} I.~J.~Good. 1953. The population frequencies of species. Biometrika. % TODO-verify
+\bibitem[Hansen(2016)]{cmaes} N.~Hansen. 2016. The CMA evolution strategy: a tutorial. arXiv:1604.00772.
+\bibitem[Todorov et al.(2012)]{mujoco} E.~Todorov, T.~Erez, Y.~Tassa. 2012. MuJoCo. IROS.
+\bibitem[Newton(2025)]{newton} Newton physics engine. % TODO-verify citation
+\bibitem[Ye et al.(2025)]{gsplat} V.~Ye et al. 2025. gsplat. JMLR. % TODO-verify
+\bibitem[Wu et al.(2016)]{phys101} J.~Wu et al. 2016. Physics 101. BMVC.
+\bibitem[Hoi!(2026)]{hoi} Hoi! dataset. 2026. arXiv:2512.04884. % TODO-verify authors/venue
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,8 @@
+{
+ "n_fk": 68,
+ "median_dataset_mm": 4.241461484900501,
+ "median_refit_mm": 3.65235536181618,
+ "n_lag_fits": 72,
+ "n_b_negative": 43,
+ "median_r2": 0.49168713692283456
+}
