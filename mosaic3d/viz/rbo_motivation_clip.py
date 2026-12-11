@@ -1,26 +1,25 @@
 """Motivation clip: real RBO footage vs. replay of the dataset's EXISTING object model (URDF forward kinematics).
 NOT a MOSAIC result. No model is trained or fitted here:
-  * replay = dataset URDF (per-date configuration shipped with RBO) driven by the dataset's recorded joint states and the
-    recorded base-marker pose, exactly the computation of Gate 0's URDF-vs-mocap check (gate0.py, unchanged);
-  * observed = motion-capture pose of the moving part's marker;
-  * the fitted damping values quoted on screen are read from the existing results/diag_lag.json (Gate 0 diagnostics).
+  * replay   = dataset URDF (per-date configuration shipped with RBO) driven by the dataset's recorded joint states and
+               the recorded base-marker pose: the same computation as Gate 0's URDF-vs-mocap check (gate0.py, unchanged);
+  * observed = motion-capture pose of each moving part's marker (meshes are attached to the marker links in the URDF);
+  * camera   = dataset tf chain /map -> AsusXtionCameraFrame -> /camera_link -> /camera_rgb_frame -> /camera_rgb_optical_frame;
+  * fitted damping values shown on screen are read from the existing results/diag_lag.json (Gate 0 diagnostics).
 Usage (laptop CPU):
-  RBO_ROOT=<rbo_root> python viz/rbo_motivation_clip.py check <seq>      # writes overlay check frames, prints alignment stats
+  RBO_ROOT=<rbo_root> python viz/rbo_motivation_clip.py check <seq>      # reproduces Gate 0 FK numbers + writes overlay check frames
   RBO_ROOT=<rbo_root> python viz/rbo_motivation_clip.py clip <out.mp4> seq1 seq2 seq3
 """
-import os, sys, json, glob, numpy as np, cv2
+import os, sys, csv, json, numpy as np, cv2
 from scipy.spatial.transform import Rotation as Rot
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import rbo  # noqa: E402  (RBO_ROOT read from env)
-import gate0  # noqa: E402  (helpers only; nothing runs on import)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from mosaic3d import rbo, gate0  # noqa: E402  (RBO_ROOT read from env; gate0 helpers only, nothing runs on import)
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RES = os.path.join(HERE, "results")
-OPT = np.array([[0, 0, 1, 0], [-1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 0, 1]], float)  # ROS camera_link -> optical (z fwd)
-GREEN, RED, WHITE, GREY, YEL = (90, 220, 90), (70, 70, 240), (245, 245, 245), (160, 160, 160), (60, 210, 240)
+RES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
+GREEN, RED, WHITE, GREY, YEL, BLUE = (90, 220, 90), (70, 70, 240), (245, 245, 245), (165, 165, 165), (60, 210, 240), (230, 170, 80)
+FPS = 15
 
 
-def interp_T(ts, P, Q, t):
+def slerp_T(ts, P, Q, t):
     Qc = Q.copy()
     for i in range(1, len(Qc)):
         if Qc[i] @ Qc[i - 1] < 0:
@@ -29,78 +28,104 @@ def interp_T(ts, P, Q, t):
     return rbo.T_from(p, q / np.linalg.norm(q))
 
 
+def camera_chain(seq_dir):
+    """Time series of /map->AsusXtionCameraFrame plus the static chain to the RGB optical frame, all from the dataset's tf.csv."""
+    R = list(csv.reader(open(f"{seq_dir}/tf.csv"))); h = R[0]; ix = {k: i for i, k in enumerate(h)}; R = R[1:]
+    g = lambda r, a: float(r[ix[a]])
+    rowT = lambda r: rbo.T_from([g(r, f"field.transforms0.transform.translation.{c}") for c in "xyz"],
+                                [g(r, f"field.transforms0.transform.rotation.{c}") for c in "xyzw"])
+    par, chi = ix["field.transforms0.header.frame_id"], ix["field.transforms0.child_frame_id"]
+    cam = [r for r in R if r[par] == "/map" and r[chi] == "AsusXtionCameraFrame"]
+    t = np.array([g(r, "field.transforms0.header.stamp") for r in cam]) / 1e9
+    P = np.array([[g(r, f"field.transforms0.transform.translation.{c}") for c in "xyz"] for r in cam])
+    Q = np.array([[g(r, f"field.transforms0.transform.rotation.{c}") for c in "xyzw"] for r in cam])
+    static = {}
+    for r in R:
+        static.setdefault((r[par].lstrip("/"), r[chi].lstrip("/")), rowT(r))
+    S = static[("AsusXtionCameraFrame", "camera_link")] @ static[("camera_link", "camera_rgb_frame")] @ static[("camera_rgb_frame", "camera_rgb_optical_frame")]
+    return t, P, Q, S
+
+
 def prepare(seq):
     row = rbo.index_rows()[seq]; d = rbo.load(f"{rbo.ROOT}/seq/{seq}_o", row); m = d["model"]
-    inv = {v: k for k, v in m["link_ids"].items()}; mid_base = inv[0]
-    k_mov = [k for k in inv if k != 0][0]; mid_mov = inv[k_mov]
-    Tb, Tm = d["poses"][mid_base], d["poses"][mid_mov]
-    # fixed transform link -> marker, from the model at q = 0
-    T0 = rbo.fk_marker_pred(m, np.eye(4), {}); T_link_marker = np.linalg.inv(T0[f"rb{k_mov}"]) @ T0[f"rb{k_mov}_marker"]
-    pred_marker, pred_link, meas_link, err_mm, err_deg = [], [], [], [], []
-    for i in range(len(d["t"])):
-        F = rbo.fk_marker_pred(m, Tb[i], {n: v[i] for n, v in d["q"].items()})
-        pm = F[f"rb{k_mov}_marker"]; pred_marker.append(pm); pred_link.append(F[f"rb{k_mov}"])
-        meas_link.append(Tm[i] @ np.linalg.inv(T_link_marker))
-        err_mm.append(np.linalg.norm(pm[:3, 3] - Tm[i][:3, 3]) * 1e3)
-        err_deg.append(np.degrees(Rot.from_matrix(pm[:3, :3].T @ Tm[i][:3, :3]).magnitude()))
+    inv = {v: k for k, v in m["link_ids"].items()}; Tb = d["poses"][inv[0]]
     vis = {name: (Tv, path) for name, Tv, path in gate0.link_visuals(m)}
-    mov_mesh = vis.get(f"rb{k_mov}"); base_mesh = vis.get("rb0")
-    cam = d["cam"]
-    return dict(seq=seq, d=d, k=k_mov, Tb=Tb, Tm=Tm, pred_marker=np.array(pred_marker), pred_link=np.array(pred_link),
-                meas_link=np.array(meas_link), err_mm=np.array(err_mm), err_deg=np.array(err_deg), mov_mesh=mov_mesh, base_mesh=base_mesh,
-                cam=cam, q=d["q"])
+    parts = []
+    for k in sorted(k for k in inv if k != 0):
+        Tm = d["poses"][inv[k]]; pred, e, a = [], [], []
+        for i in range(len(d["t"])):
+            T = rbo.fk_marker_pred(m, Tb[i], {n: v[i] for n, v in d["q"].items()})[f"rb{k}_marker"]; pred.append(T)
+            e.append(np.linalg.norm(T[:3, 3] - Tm[i][:3, 3]) * 1e3); a.append(np.degrees(Rot.from_matrix(T[:3, :3].T @ Tm[i][:3, :3]).magnitude()))
+        parts.append(dict(k=k, meas=Tm, pred=np.array(pred), err_mm=np.array(e), err_deg=np.array(a), mesh=vis.get(f"rb{k}_marker")))
+    ct, cP, cQ, S = camera_chain(f"{rbo.ROOT}/seq/{seq}_o")
+    return dict(seq=seq, row=row, d=d, Tb=Tb, parts=parts, base_mesh=vis.get("rb0"), cam=d["cam"], ct=ct, cP=cP, cQ=cQ, S=S)
 
 
-def cam_T(P, i_t):
-    c = P["cam"]; return interp_T(c["tf_t"], c["tf_P"], c["tf_Q"], i_t)
+def T_world_opt(P, t):
+    return slerp_T(P["ct"], P["cP"], P["cQ"], t) @ P["S"]
 
 
-def project(P, Twc, X, opt=True):
-    Tcw = np.linalg.inv(Twc @ (OPT if opt else np.eye(4))); Xc = (Tcw[:3, :3] @ X.T).T + Tcw[:3, 3]
-    ok = Xc[:, 2] > 0.05; uv = (P["cam"]["K"] @ Xc[ok].T).T; uv = uv[:, :2] / uv[:, 2:3]; return uv, ok
+def project(P, Two, X):
+    Tow = np.linalg.inv(Two); Xc = (Tow[:3, :3] @ X.T).T + Tow[:3, 3]; ok = Xc[:, 2] > 0.05
+    uv = (P["cam"]["K"] @ Xc[ok].T).T; return uv[:, :2] / uv[:, 2:3]
 
 
-def mesh_world(P, which, T_link):
-    if which is None:
-        return None
-    Tv, path = which; X = gate0.mesh_pts(path, 2500); T = T_link @ Tv; return (T[:3, :3] @ X.T).T + T[:3, 3]
+_PTS = {}
 
 
-def frame_index(P, t_abs):
-    return int(np.clip(np.searchsorted(P["d"]["t_abs"], t_abs), 0, len(P["d"]["t_abs"]) - 1))
+def mesh_pts(path, n):
+    """Surface samples of a dataset mesh (local helper; gate0.mesh_pts needs a newer trimesh than the laptop has)."""
+    if (path, n) not in _PTS:
+        import trimesh
+        np.random.seed(0); m = trimesh.load(path, force="mesh"); _PTS[(path, n)] = np.asarray(trimesh.sample.sample_surface(m, n)[0])
+    return _PTS[(path, n)]
+
+
+def mesh_world(mesh, T, n=2500):
+    Tv, path = mesh; X = mesh_pts(path, n); M = T @ Tv; return (M[:3, :3] @ X.T).T + M[:3, 3]
 
 
 def draw_pts(img, uv, col, r=1):
     H, W = img.shape[:2]
     for u, v in uv.astype(int):
         if 0 <= u < W and 0 <= v < H:
-            cv2.circle(img, (u, v), r, col, -1, cv2.LINE_AA)
+            cv2.circle(img, (int(u), int(v)), r, col, -1, cv2.LINE_AA)
 
 
-def overlay(P, img, i, t_img, opt=True):
-    Twc = cam_T(P, t_img); out = (img * 0.55).astype(np.uint8)
-    Xb = None
-    Xm = mesh_world(P, P["mov_mesh"], P["meas_link"][i]); Xp = mesh_world(P, P["mov_mesh"], P["pred_link"][i])
-    if Xm is not None:
-        uv, _ = project(P, Twc, Xm, opt); draw_pts(out, uv, GREEN)
-    if Xp is not None:
-        uv, _ = project(P, Twc, Xp, opt); draw_pts(out, uv, RED)
-    a, _ = project(P, Twc, P["Tm"][i][None, :3, 3], opt); b, _ = project(P, Twc, P["pred_marker"][i][None, :3, 3], opt)
-    if len(a) and len(b):
-        cv2.line(out, tuple(a[0].astype(int)), tuple(b[0].astype(int)), YEL, 2, cv2.LINE_AA)
-        cv2.circle(out, tuple(a[0].astype(int)), 6, GREEN, 2, cv2.LINE_AA); cv2.circle(out, tuple(b[0].astype(int)), 6, RED, 2, cv2.LINE_AA)
-    return out, Xb
+def overlay(P, img, i, t_img):
+    Two = T_world_opt(P, t_img); out = (img * 0.5).astype(np.uint8)
+    if P["base_mesh"] is not None:
+        draw_pts(out, project(P, Two, mesh_world(P["base_mesh"], P["Tb"][i], 1500)), BLUE)
+    for p in P["parts"]:
+        if p["mesh"] is not None:
+            draw_pts(out, project(P, Two, mesh_world(p["mesh"], p["meas"][i])), GREEN)
+            draw_pts(out, project(P, Two, mesh_world(p["mesh"], p["pred"][i])), RED)
+        a = project(P, Two, p["meas"][i][None, :3, 3]); b = project(P, Two, p["pred"][i][None, :3, 3])
+        if len(a) and len(b):
+            A, B = tuple(int(x) for x in a[0]), tuple(int(x) for x in b[0])
+            cv2.line(out, A, B, YEL, 2, cv2.LINE_AA); cv2.circle(out, A, 6, GREEN, 2, cv2.LINE_AA); cv2.circle(out, B, 6, RED, 2, cv2.LINE_AA)
+    return out
+
+
+def frame_index(P, t_abs):
+    return int(np.clip(np.searchsorted(P["d"]["t_abs"], t_abs), 0, len(P["d"]["t_abs"]) - 1))
+
+
+def worst(P):
+    return max(P["parts"], key=lambda p: np.median(p["err_mm"]))
 
 
 def check(seq):
-    P = prepare(seq); c = P["cam"]; d = P["d"]
-    print(seq, "frames", len(c["rgb"]), "rgb_t", c["rgb_t"][[0, -1]], "joint_t", d["t_abs"][[0, -1]], "cam child", c["tf_child"])
-    print("FK err mm median %.1f p95 %.1f | deg median %.1f" % (np.median(P["err_mm"]), np.percentile(P["err_mm"], 95), np.median(P["err_deg"])))
+    P = prepare(seq); c = P["cam"]
+    g = {r["seq"]: r for r in json.load(open(f"{RES}/gate0_summary.json"))["results"]}[seq]["checks"]["fk"]
+    for p in P["parts"]:
+        rec = g[f"rb{p['k']}"]
+        print(f"{seq} rb{p['k']}: replay median {np.median(p['err_mm']):.2f} mm / {np.median(p['err_deg']):.1f} deg"
+              f"   | Gate 0 recorded {rec['pos_mm_med']:.2f} mm / {rec['rot_deg_med']:.1f} deg (every 5th sample)")
     os.makedirs("check", exist_ok=True)
     for j in np.linspace(0, len(c["rgb"]) - 1, 3).astype(int):
         img = cv2.imread(c["rgb"][j]); i = frame_index(P, c["rgb_t"][j])
-        for opt in (True, False):
-            o, _ = overlay(P, img, i, c["rgb_t"][j], opt); cv2.imwrite(f"check/{seq}_{j}_{'opt' if opt else 'link'}.png", np.hstack([img, o]))
+        cv2.imwrite(f"check/{seq}_{j}.png", np.hstack([img, overlay(P, img, i, c["rgb_t"][j])]))
 
 
 def put(img, s, xy, scale=0.55, col=WHITE, th=1):
@@ -108,63 +133,76 @@ def put(img, s, xy, scale=0.55, col=WHITE, th=1):
 
 
 def strip(P, i, W=1280, H=150, thr=5.0):
-    S = np.full((H, W, 3), 22, np.uint8); t = P["d"]["t"]; e = P["err_mm"]; ymax = max(10.0, np.percentile(e, 99) * 1.15)
-    X = lambda tt: int(60 + (tt - t[0]) / (t[-1] - t[0]) * (W - 80)); Y = lambda v: int(H - 25 - min(v, ymax) / ymax * (H - 50))
-    cv2.line(S, (60, Y(thr)), (W - 20, Y(thr)), GREY, 1, cv2.LINE_AA); put(S, "Gate 0 threshold 5 mm", (W - 230, Y(thr) - 6), 0.45, GREY)
+    S = np.full((H, W, 3), 22, np.uint8); t = P["d"]["t"]; p = worst(P); e = p["err_mm"]; ymax = max(10.0, float(np.percentile(e, 99)) * 1.15)
+    X = lambda tt: int(60 + (tt - t[0]) / (t[-1] - t[0]) * (W - 90)); Y = lambda v: int(H - 25 - min(v, ymax) / ymax * (H - 50))
+    cv2.line(S, (60, Y(thr)), (W - 20, Y(thr)), GREY, 1, cv2.LINE_AA); put(S, "Gate 0 threshold 5 mm", (W - 250, Y(thr) - 6), 0.45, GREY)
     pts = np.array([[X(a), Y(b)] for a, b in zip(t[::3], e[::3])], np.int32); cv2.polylines(S, [pts], False, YEL, 2, cv2.LINE_AA)
-    cv2.line(S, (X(t[i]), 20), (X(t[i]), H - 25), WHITE, 1); put(S, "%.1f mm" % e[i], (X(t[i]) + 6, 38), 0.5, WHITE)
-    put(S, "marker position error: URDF replay vs motion capture (mm)", (60, 16), 0.45, GREY); put(S, "0", (40, Y(0) + 4), 0.4, GREY); put(S, "%d" % ymax, (18, Y(ymax) + 4), 0.4, GREY)
+    cv2.line(S, (X(t[i]), 22), (X(t[i]), H - 25), WHITE, 1); put(S, "%.1f mm" % e[i], (X(t[i]) + 6, 40), 0.5, WHITE)
+    put(S, f"marker position error of part rb{p['k']}: URDF replay vs motion capture (mm), full sequence", (60, 16), 0.45, GREY)
+    put(S, "0", (40, Y(0) + 4), 0.4, GREY); put(S, "%d" % ymax, (14, Y(ymax) + 4), 0.4, GREY)
     return S
 
 
-def card(lines, frames, W=1280, H=720):
-    out = []
-    for _ in range(frames):
-        img = np.full((H, W, 3), 18, np.uint8); y = H // 2 - 30 * len(lines) // 2
-        for s, sc, col in lines:
-            (w, _), _ = cv2.getTextSize(s, cv2.FONT_HERSHEY_SIMPLEX, sc, 1); put(img, s, ((W - w) // 2, y), sc, col); y += int(44 * sc + 18)
-        out.append(img)
-    return out
+def card(lines, n, W=1280, H=720):
+    img = np.full((H, W, 3), 18, np.uint8); y = H // 2 - 26 * len(lines)
+    for s, sc, col in lines:
+        (w, _), _ = cv2.getTextSize(s, cv2.FONT_HERSHEY_SIMPLEX, sc, 1); put(img, s, ((W - w) // 2, y), sc, col); y += int(40 * sc + 22)
+    return [img] * n
 
 
-def segment(P, notes, fps=15, max_s=13.0):
+def segment(P, notes, max_s=11.0):
     c = P["cam"]; d = P["d"]; frames = []
-    keep = (c["rgb_t"] >= d["t_abs"][0]) & (c["rgb_t"] <= d["t_abs"][-1]); idx = np.where(keep)[0]
-    qv = np.abs(np.gradient(next(iter(d["q"].values())), d["t"])); tm = d["t_abs"][np.argmax(qv)]           # centre on motion
-    t0 = max(c["rgb_t"][idx[0]], tm - max_s / 2); t1 = min(c["rgb_t"][idx[-1]], t0 + max_s)
-    for tt in np.arange(t0, t1, 1.0 / fps):
+    idx = np.where((c["rgb_t"] >= d["t_abs"][0]) & (c["rgb_t"] <= d["t_abs"][-1]))[0]
+    qd = sum(np.abs(np.gradient(v, d["t"])) for v in d["q"].values()); tm = d["t_abs"][int(np.argmax(np.convolve(qd, np.ones(50), "same")))]
+    t0 = max(c["rgb_t"][idx[0]], min(tm - max_s / 2, c["rgb_t"][idx[-1]] - max_s)); t1 = min(c["rgb_t"][idx[-1]], t0 + max_s)
+    for tt in np.arange(t0, t1, 1.0 / FPS):
         j = idx[np.argmin(np.abs(c["rgb_t"][idx] - tt))]; img = cv2.imread(c["rgb"][j]); i = frame_index(P, c["rgb_t"][j])
-        o, _ = overlay(P, img, i, c["rgb_t"][j]); L = img.copy()
-        put(L, "REAL: RBO camera (%s)" % P["seq"], (10, 24), 0.6); put(o, "REPLAY: dataset URDF + recorded joint states", (10, 24), 0.55)
-        put(o, "green = measured part pose (mocap)", (10, 448), 0.48, GREEN); put(o, "red = existing-model replay", (10, 470), 0.48, RED)
-        top = np.full((90, 1280, 3), 18, np.uint8); put(top, notes[0], (16, 32), 0.62, WHITE); put(top, notes[1], (16, 62), 0.5, GREY)
-        frames.append(np.vstack([top, np.hstack([L, o]), strip(P, i)]))
+        R = overlay(P, img, i, c["rgb_t"][j]); L = img.copy()
+        put(L, f"REAL: RBO camera, {P['seq']}", (10, 24), 0.6); put(L, "t = %.1f s" % d["t"][i], (10, 470), 0.5, GREY)
+        put(R, "REPLAY: dataset URDF + recorded joint states", (10, 24), 0.55)
+        put(R, "green = part placed from mocap marker   red = part placed by model", (10, 448), 0.46, WHITE); put(R, "blue = base   yellow = gap", (10, 470), 0.48, GREY)
+        top = np.full((90, 1280, 3), 18, np.uint8); put(top, notes[0], (16, 32), 0.6, WHITE); put(top, notes[1], (16, 62), 0.48, GREY)
+        frames.append(np.vstack([top, np.hstack([L, R]), strip(P, i)]))
     return frames
 
 
 def clip(out, seqs):
     lag = json.load(open(f"{RES}/diag_lag.json")); g = {r["seq"]: r for r in json.load(open(f"{RES}/gate0_summary.json"))["results"]}
-    F = card([("Motivation visualisation - earlier RBO Gate 0 evaluation", 0.9, WHITE), ("NOT a MOSAIC result. No new model fitted.", 0.7, YEL),
-              ("Left: real RBO footage. Right: replay of the dataset's existing object model", 0.6, GREY),
-              ("(per-date URDF driven by recorded joint states and base-marker pose).", 0.6, GREY),
-              ("Martin-Martin et al., IJRR 2019, CC BY 4.0, Zenodo 1036660", 0.5, GREY)], 15 * 5)
+    F = card([("Motivation visualisation of the earlier RBO Gate 0 evaluation", 0.85, WHITE),
+              ("NOT a MOSAIC result. No new model was trained or fitted.", 0.7, YEL),
+              ("Left: real RBO camera footage.", 0.6, GREY),
+              ("Right: replay of the dataset's own object model (per-date URDF)", 0.6, GREY),
+              ("driven by the recorded joint states and base-marker pose.", 0.6, GREY),
+              ("Data: Martin-Martin, Eppner, Brock, IJRR 2019, CC BY 4.0 (Zenodo 1036660)", 0.5, GREY)], FPS * 5)
     stats = []
     for s in seqs:
-        P = prepare(s); b = [v["b_0"] for k, v in lag.items() if k.startswith(s + "_") and isinstance(v, dict) and "b_0" in v]
-        med, dg = np.median(P["err_mm"]), np.median(P["err_deg"]); fails = ", ".join(g[s]["fail"])
-        n1 = "%s - Gate 0: FAIL (%s)" % (s, fails)
-        n2 = "median marker error %.1f mm / %.1f deg (threshold 5 mm / 3 deg)" % (med, dg) + ("; fitted damping b = %s (negative = invalid)" % ", ".join("%.1f" % x for x in b) if b else "")
-        F += segment(P, (n1, n2)); stats.append(dict(seq=s, fk_mm_median=float(med), fk_deg_median=float(dg), b_0=b, fail=g[s]["fail"]))
-    F += card([("What this shows", 0.9, WHITE),
-               ("The existing single object model does not reproduce the measured part motion:", 0.6, GREY),
-               ("geometry/marker offsets and invalid friction fits, not sensor noise.", 0.6, GREY),
-               ("Gate 0 failed on 76 of 78 sequences; criteria unchanged.", 0.6, YEL),
-               ("This motivates set-valued twins. It does not evaluate MOSAIC.", 0.6, WHITE)], 15 * 6)
-    tmp = out + ".raw.avi"; H, W = F[0].shape[:2]; vw = cv2.VideoWriter(tmp, cv2.VideoWriter_fourcc(*"MJPG"), 15, (W, H))
+        P = prepare(s); p = worst(P); com = P["row"]["comment"].strip()
+        b = [v["b_0"] for k, v in lag.items() if k.startswith(s + "_") and isinstance(v, dict) and "b_0" in v]
+        n1 = f"{s}: Gate 0 FAIL ({', '.join(g[s]['fail'])})"
+        n2 = f"part rb{p['k']}: median error {np.median(p['err_mm']):.1f} mm / {np.median(p['err_deg']):.0f} deg (limit 5 mm / 3 deg)"
+        n2 += f"; fitted damping b = {', '.join('%.1f' % x for x in b)}" if b else ""
+        if np.median(p["err_deg"]) > 90:
+            why = [(f"The model's marker frame and the measured marker frame differ by about {np.median(p['err_deg']):.0f} deg.", 0.55, WHITE),
+                   ("The replayed geometry (red) lines up with the camera; the part placed from mocap (green) does not:", 0.55, GREY),
+                   ("a frame-definition / calibration inconsistency inside the object model, not wrong joint motion.", 0.55, GREY)]
+        else:
+            why = [(f"The model replay deviates from the measured part by {np.median(p['err_mm']):.1f} mm (limit 5 mm).", 0.55, WHITE)]
+        F += card([(f"Sequence {s}", 0.9, WHITE), (n1.split(': ', 1)[1], 0.6, YEL),
+                   (f"Dataset annotation: \"{com}\"" if com else "Dataset annotation: (none)", 0.55, GREY)] + why, FPS * 4)
+        F += segment(P, (n1, n2))
+        stats.append(dict(seq=s, parts={f"rb{q['k']}": dict(mm=float(np.median(q["err_mm"])), deg=float(np.median(q["err_deg"]))) for q in P["parts"]},
+                          b_0=b, fail=g[s]["fail"], dataset_comment=com))
+    F += card([("What this shows", 0.85, WHITE),
+               ("The dataset's single object model is inconsistent with its own measurements:", 0.55, GREY),
+               ("marker frames that disagree by about 180 deg, millimetre-to-centimetre offsets,", 0.55, GREY),
+               ("and friction fits with negative (non-physical) damping. These are model inconsistencies, not sensor noise.", 0.55, GREY),
+               ("Gate 0 passed only 2 of 78 sequences; its criteria were not changed.", 0.55, YEL),
+               ("This motivates explicit model uncertainty. It does not evaluate MOSAIC.", 0.6, WHITE)], FPS * 6)
+    H, W = F[0].shape[:2]; tmp = out + ".raw.avi"; vw = cv2.VideoWriter(tmp, cv2.VideoWriter_fourcc(*"MJPG"), FPS, (W, H))
     for f in F:
-        vw.write(cv2.resize(f, (W, H)))
-    vw.release(); json.dump(stats, open(out + ".json", "w"), indent=1); print("frames", len(F), "seconds", len(F) / 15, stats)
-    return tmp
+        vw.write(f if f.shape[:2] == (H, W) else cv2.resize(f, (W, H)))
+    vw.release(); json.dump(stats, open(out + ".json", "w"), indent=1)
+    print("frames", len(F), "seconds %.1f" % (len(F) / FPS)); return tmp
 
 
 if __name__ == "__main__":

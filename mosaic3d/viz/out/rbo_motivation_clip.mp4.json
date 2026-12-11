@@ -1,0 +1,64 @@
+[
+ {
+  "seq": "cabinet21",
+  "parts": {
+   "rb1": {
+    "mm": 3.4724068429245802,
+    "deg": 0.7634742030802056
+   },
+   "rb2": {
+    "mm": 7.0556163820815305,
+    "deg": 2.6072833568618243
+   }
+  },
+  "b_0": [
+   -69.92571225993824,
+   6.677959385122016
+  ],
+  "fail": [
+   "urdf_mismatch",
+   "force_sign_check"
+  ],
+  "dataset_comment": ""
+ },
+ {
+  "seq": "ikea25",
+  "parts": {
+   "rb1": {
+    "mm": 7.144077435059575,
+    "deg": 8.168793450424293
+   },
+   "rb2": {
+    "mm": 61.64057951854943,
+    "deg": 175.87763020771052
+   }
+  },
+  "b_0": [
+   -13.254839601272746
+  ],
+  "fail": [
+   "mocap_dropout",
+   "urdf_mismatch",
+   "force_sign_check",
+   "unexplained_motion"
+  ],
+  "dataset_comment": "revolute joint estimation not perfect"
+ },
+ {
+  "seq": "clamp25",
+  "parts": {
+   "rb1": {
+    "mm": 84.97945725799403,
+    "deg": 178.97907393999333
+   }
+  },
+  "b_0": [
+   -1.6247670486479593
+  ],
+  "fail": [
+   "urdf_mismatch",
+   "force_sign_check"
+  ],
+  "dataset_comment": "placement of estimated joint not perfect but orientation correct"
+ }
+]
