@@ -1,0 +1,37 @@
+\section{Pilot study (slice 1): a negative result that shaped the design}
+\label{sec:appendix}
+
+Before the strike benchmark we ran a smaller study: a three-joint arm pushes a single box; the model sees one factual push and
+predicts the box under a new push; the box carries 64 Gaussians. Nine models (three seeds each) were evaluated against five
+pre-registered gates. \Cref{tab:slice1} summarises the outcome.
+
+\begin{table}[h]
+\caption{Pilot (single pushed box): mean per-Gaussian error (mm) on the in-distribution split, and gate outcomes. Intervals are paired bootstrap 95\%.}
+\label{tab:slice1}
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Model & Error (mm) \\
+\midrule
+Box never moves & 31.5 \\
+Hand-written push-and-slide model & 22.5 \\
+No factual context & 7.34 \\
+Latent GRU / unbound field / bound / transformer & 4.46 / 4.20 / 4.34 / 4.07 \\
+Hand-written model + learned residual & 4.72 \\
+Exact MuJoCo system identification (upper bound) & 1.74 \\
+\midrule
+Bound vs unbound Gaussians & $-3.3\%$ $[-5.0,-1.6]$ (fail) \\
+Context vs none & $+44.5\%$ $[40.9,47.9]$ (pass) \\
+Residual on hand-written model vs best neural & $-15.9\%$ $[-21.6,-10.8]$ (fail) \\
+Exact system ID vs best neural & $+57.2\%$ $[53.7,60.6]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three lessons carried over. (i) A single rigid box cannot show a benefit from binding: unbound predictors already stay
+nearly rigid (0.65\,mm violation). (ii) A learned residual inherits the errors of a misspecified base model: the hand-written
+base model's fitted deceleration sat at the edge of its grid in 71\% of scenes, and the residual lost most where the base was
+worst; with the correct engine the same identify-then-simulate structure was 57\% better than every learned model.
+(iii) The push was nearly quasi-static, so friction changed the outcome by only \SliceOneMuShift\,mm, and the latent's
+friction probe ($R^2=0.58$) was weaker than a probe on the raw trajectory ($0.79$). The strike benchmark was built to fix (iii);
+E7 builds on (ii); multi-body and articulated scenes address (i).

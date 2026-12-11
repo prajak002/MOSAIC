@@ -1,0 +1,15 @@
+\begin{abstract}
+Gaussian world models can reproduce observed motion, but a world model must also predict what happens under actions it has
+not seen, which depends on physical properties it cannot see. We study this with a controlled matrix of Gaussian world models
+that switches one component at a time (observation modality, binding of Gaussians to bodies, and an explicit physics pathway
+that infers parameters, simulates and conditions on the result) on articulated multi-body strike scenes with hidden friction,
+masses and damping, evaluated on held-out friction, mass, gravity and geometry against pre-registered gates. Models that only
+learn dynamics fail to transfer regardless of what they observe; the physics pathway lowers held-out error by
+\GainTwoEsevenEeight\% against a width-matched control (95\% CI \GainTwoEsevenEeightLo--\GainTwoEsevenEeightHi\%), yet the
+simulator alone is as accurate, so learned dynamics add nothing on top of it. A Cram\'er--Rao and profile-likelihood analysis
+shows which parameters an observation can reveal at all: contact gates the observability of a body's mass, and for friction
+and struck masses our estimators, not the observations, are the bottleneck. A Physics Atlas shows that the learned latent
+linearly encodes friction and contact without using them, while interventions on the explicit pathway work. We also report
+that MJX gradients through contact could not be validated against finite differences. We release the benchmark, gates and
+negative results.
+\end{abstract}

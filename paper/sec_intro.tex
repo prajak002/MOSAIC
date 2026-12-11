@@ -1,0 +1,31 @@
+\section{Introduction}
+
+Gaussian splatting~\cite{kerbl2023gaussian} made it practical to reconstruct and render scenes from explicit primitives,
+and dynamic variants~\cite{wu2024fourdgs,luiten2024dynamic} now reproduce observed motion convincingly. A world model, however,
+must do more than replay motion: given a scene it has watched once, it should predict what happens under an action it has
+not seen. When the outcome depends on hidden physical properties (how slippery the floor is, how heavy an object is, how stiff
+a joint is), this requires the model to infer those properties from the observation and to use them correctly.
+Visual fidelity does not show whether this happens: a model can render plausible frames while getting the physics wrong.
+
+We ask a narrow question with a controlled design: \emph{can a Gaussian world model learn physical structure that transfers
+to unseen physical conditions, rather than memorising trajectories, and when it cannot, is the model or the observation to
+blame?} We study it in simulation, where ground truth for every hidden parameter, intervention and counterfactual is
+available, using articulated multi-body strike scenes in MuJoCo~\cite{todorov2012mujoco} rendered with differentiable Gaussian
+splatting~\cite{ye2025gsplat}.
+
+\paragraph{Contributions.}
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{MOSAIC}, a Gaussian world model in which Gaussians are bound to rigid body slots learned without labels, and
+whose slot dynamics are conditioned on physical parameters inferred from one observation and on a MuJoCo rollout with those
+parameters, optionally refined through differentiable simulation (MJX) with CPU-verified acceptance (\cref{sec:method}).
+\item \textbf{A controlled matrix} (E1--E8) that switches one component at a time (observation modality, binding,
+physics pathway) under an identical protocol, including a width-matched control that isolates the physics pathway from
+extra capacity, evaluated on held-out friction, mass, gravity and geometry with pre-registered gates (\cref{sec:results}).
+\item \textbf{An identifiability analysis} with the Bayesian Cram\'er--Rao bound and profile likelihoods, which tells, per
+scene and per parameter, whether the observation determines it at all (\cref{sec:ident}). It shows that contact
+gates observability, and that for friction and struck masses our estimators, not the observations, are the bottleneck.
+\item \textbf{A Physics Atlas}: probes and causal interventions on the latent and on the physics pathway, each checked
+against re-simulation with the changed parameter (\cref{sec:atlas}).
+\end{itemize}
+We report negative results as such. A pilot study (appendix) failed four of its five pre-registered gates (one only partly), and its
+failures shaped the benchmark and the architecture; several gates in the main study fail too, and we say which.

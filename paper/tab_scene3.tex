@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\caption{Strike-3 (five bodies, three-link chain and two free boxes), same protocol. RGB models (E2, E3) and MJX refinement were not run on this scene.}
+\label{tab:scene3}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{Gaussian error (mm) $\downarrow$} & Coll. $\uparrow$ & PSNR $\uparrow$ & LPIPS $\downarrow$ \\
+\cmidrule(lr){2-6}
+Model & ID & low $\mu$ & heavy & low $g$ & held-out & ID & ID & ID \\
+\midrule
+E1 positions & 30.5 & 96.3 & 28.9 & 53.7 & 59.6 & 0.815 & 28.2 & 0.028 \\
+E4 4DGS field & 29.9 & 99.3 & 28.1 & 55.1 & 60.8 & 0.722 & 29.4 & 0.029 \\
+E5 learned slots & 30.8 & 100.7 & 29.6 & 56.1 & 62.1 & 0.766 & 28.3 & 0.030 \\
+E8 no physics (matched) & 31.4 & 97.5 & 29.8 & 55.7 & 61.0 & 0.825 & 28.2 & 0.030 \\
+E7 MOSAIC & 19.1 & 77.8 & 22.2 & 39.7 & 46.6 & 0.907 & 32.5 & 0.016 \\
+\midrule
+E6 simulator, amortized $\hat\theta$ & \textbf{16.2} & \textbf{72.2} & \textbf{20.4} & \textbf{36.5} & \textbf{43.0} & \textbf{0.916} & \textbf{41.0} & \textbf{0.014} \\
+\bottomrule
+\end{tabular}
+\end{table*}

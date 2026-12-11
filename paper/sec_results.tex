@@ -1,0 +1,74 @@
+\section{Results}
+\label{sec:results}
+
+\input{tab_main}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_qual}
+\caption{\textbf{Counterfactual predictions on each test split} (Strike-2, final frame of the new strike). Left: the observed
+factual strike. Dashed: true body paths; grey dots: true Gaussian positions; colour: prediction. Insets magnify the free box.
+Badges: mean per-Gaussian error for this scene. Each row is the held-out scene at the 70th percentile of the error gap between
+the no-physics model and MOSAIC among scenes where the box is struck (selection rule fixed before rendering). At low friction the
+bodies slide much farther than in training and every model, MOSAIC included, falls far short of the true slide.}
+\label{fig:qual}
+\end{figure*}
+
+\paragraph{The physics pathway is what transfers.}
+\Cref{tab:main} reports counterfactual error on Strike-2. Every model without a physics pathway (E1--E5, E8) sits between
+86 and 111\,mm on the held-out splits, whatever its observation or representation. Adding the physics pathway (E7)
+lowers held-out error by \GainTwoEsevenEeight\% against the width-matched control E8 (95\% CI
+\GainTwoEsevenEeightLo--\GainTwoEsevenEeightHi\%) and by \GainTwoEsevenBest\% against the best model without physics
+(\BestTwo). The pre-registered transfer gate (S5) passes. The gap holds on every split, including low gravity, which no
+model observed and which the simulator itself mis-specifies (it assumes $g=9.81$), and on held-out geometry, where body dimensions
+are enlarged by up to 40\% beyond training: E7 reaches \GeoEseven\,mm against \GeoEeight\,mm for E8 and \GeoEfour\,mm for the 4DGS
+field. On Strike-3, with five bodies and a three-link chain, the same comparison gives \GainThreeEsevenEeight\%
+(\GainThreeEsevenEeightLo--\GainThreeEsevenEeightHi\%; \cref{tab:scene3}).
+
+\paragraph{\ldots but the learned dynamics add nothing on top of the simulator.}
+The simulator alone, run with the amortized estimate (E6), is \GainTwoSixOverSeven\% more accurate than E7 on Strike-2
+(\GainTwoSixOverSevenLo--\GainTwoSixOverSevenHi\%) and \GainThreeSixOverSeven\% on Strike-3. E7's residual slot head
+therefore does not correct the simulator; it slightly degrades it. \Cref{tab:pathway} shows why. Given the simulator
+rollout under the \emph{true} parameters, E7's error falls from \PathAmort\ to \PathTrue\,mm, while the simulator alone
+with the same parameters is at \PathSimAloneTrue\,mm. Feeding E7 another scene's parameter estimate raises its error to
+\PathShuf\,mm and removing the rollout to \PathNoSim\,mm, so E7 does use scene-specific physics rather than extra
+capacity; removing the parameter embedding changes nothing (\PathNoEmb\,mm), so that information flows through the
+rollout, not the embedding. The binding constraint on accuracy is the parameter estimate, which is where
+\cref{sec:ident} locates the gap.
+
+\input{tab_pathway}
+
+\paragraph{Observation modality and binding.}
+Rich observations do not help without physics. Adding 3DGS attributes to Gaussian positions changes error by
+\VisGain\% (CI \VisLo--\VisHi\%; gate S3 fails), and the RGB-only model is the worst. Learned body slots do not beat
+the per-Gaussian 4DGS field either: E5 is \GainTwoFiveFour\% \emph{worse} than E4 in distribution
+(\GainTwoFiveFourLo\ to \GainTwoFiveFourHi\%; gate S2 fails), and its slots bind poorly (ARI \AriEfive; gate S1 fails).
+Binding improves sharply once the physics pathway is present: E7's slots are nearly pure (ARI \AriEseven) and separate the
+struck object from the free box in \SepABEseven\% of scenes, but they merge the two halves of the articulated object in
+all of them (separated in \SepAAEseven\%). The model groups by what moves rigidly at its prediction horizon, and the damped
+hinge moves too little to force a split, which matches the weak observability of hinge damping (\cref{sec:ident}).
+
+\paragraph{Visual fidelity is not physical accuracy.}
+Image metrics follow the Gaussian error only loosely: all models without physics render with LPIPS below 0.05 while
+missing the counterfactual by 4--5\,cm in distribution. We report image metrics for completeness and draw no physical
+conclusion from them.
+
+\input{tab_scene3}
+
+\subsection{Differentiable simulation: what the gradients are worth}
+\label{sec:simgap}
+\paragraph{Engine agreement.}
+MJX and CPU MuJoCo, given identical models and true parameters, produce trajectories whose RMS gap is \GapId\,mm in
+distribution but \GapMu\,mm at low friction; the 90th percentile reaches \GapPninetyId\,mm and \GapPninetyMu\,mm, and only
+\GapFiveMu\% of low-friction scenes agree to within 5\,mm (\GapFiveId\% in distribution). The disagreement concentrates in
+long, contact-rich slides, exactly where friction is most informative.
+
+\paragraph{Gradient validity.}
+Forward-mode MJX tangents become non-finite after some contact transitions; on average only \UsableFrames{} of 25 frames
+precede the first non-finite tangent. On those frames, the tangents still disagree with central finite differences by many
+orders of magnitude (median relative error of order $10^{12}$ for friction). We therefore could not validate MJX gradients
+through contact in this setting. Consistently, MJX refinement does not improve the friction estimate (median
+$|\log|$ error \MuAmortErr{} amortized vs.\ \MuRefErr{} refined; gate S4 fails), and the refinement's gains in
+\cref{tab:main} are matched without gradients: derivative-free random search with a comparable simulator
+budget performs as well or better. We report this as a negative result about gradient-based identification through
+contact, not about MOSAIC's architecture.

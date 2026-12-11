@@ -1,0 +1,32 @@
+\section{Discussion and Limitations}
+
+\paragraph{What the evidence supports.}
+Across two scenes, every model that only learns dynamics, whatever it observes and however it binds Gaussians to bodies,
+fails to transfer to new friction, mass, gravity and geometry. What transfers is an explicit physics pathway: infer the
+parameters, simulate, and condition on the result. The identifiability analysis tells which parameters this can work for
+(friction and struck masses), which it cannot (the mass of a body that is never touched, hinge damping in many scenes), and
+that our estimators, not the observations, are the bottleneck for the former. The Physics Atlas shows that the learned latent
+carries physical information without using it, and that the explicit pathway is where interventions work.
+
+\paragraph{What it does not support.}
+Learned dynamics on top of the simulator did not help; learned binding did not beat an unbound field; gradient-based
+identification through MJX contact did not work; visual richness did not help without physics. Five of the seven
+pre-registered gates (S1--S4, S7) failed on Strike-2, and we have reported each.
+
+\paragraph{Limitations.}
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Same engine for truth and model.} Ground truth and the simulator inside E6/E7 are both MuJoCo. The physics
+pathway's advantage is therefore an upper bound; the low-gravity split, where the simulator is mis-specified, is our only
+in-paper test of model mismatch. Real-world evaluation is the necessary next step (below).
+\item \textbf{Planar rigid motion.} Bodies move in SE(2); deformable, fluid and fracturing materials are out of scope.
+\item \textbf{Short horizons and small scenes.} Three seconds, three or five bodies, one arm.
+\item \textbf{Estimator quality.} The amortized estimator is 10--30$\times$ above the Cram\'er--Rao bound; a better
+estimator, not a bigger dynamics model, is the indicated improvement.
+\end{itemize}
+
+\paragraph{Towards real-world evaluation.}
+We have begun a public-dataset evaluation against real recordings (Physics~101 with measured masses, IDPP with measured
+friction) and against fully annotated synthetic data (Physion). An audit of these datasets found no calibration in the real
+ones, non-metric depth, and label and split discrepancies, so the protocol estimates scale from free fall and validates
+friction by cross-setting prediction rather than by assuming missing annotations. Results from that evaluation are not part
+of this paper.

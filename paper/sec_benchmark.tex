@@ -1,0 +1,50 @@
+\section{A Hidden-Physics Benchmark}
+\label{sec:benchmark}
+
+\paragraph{Scenes.}
+\emph{Strike-2} (three bodies): an IK-planned three-joint arm strikes an articulated object, two boxes joined by a damped
+vertical hinge, which slides and may hit a free box. Hidden: friction $\mu$, the three masses and hinge damping $d$.
+\emph{Strike-3} (five bodies): the arm strikes a three-link chain with two damped hinges that slides into two free boxes
+placed one behind the other, so collisions can propagate. Hidden: $\mu$, a chain mass scale, two box masses and $d$.
+Both scenes randomise geometry, poses and the strike (direction, speed, offset) per sample.
+
+\paragraph{Sensitivity by design.}
+Our first pilot (\cref{sec:appendix}) used a slow push in which changing friction moved the outcome by only
+\SliceOneMuShift\,mm, too little to separate physical inference from trajectory fitting. The strike scenes were tuned
+\emph{before any model was trained} so that hidden parameters matter: in Strike-2 a friction change moves final body
+positions by a median of \PilotTwoMu\,mm (mass of the struck body \PilotTwoMass\,mm, hinge damping \PilotTwoDamp\,mm),
+and the struck object hits the free box in \PilotTwoHit\% of scenes; in Strike-3 the chain contacts a box in \PilotThreeHit\%.
+
+\paragraph{Splits.}
+Training uses $\mu\in[0.15,0.8]$, masses log-uniform in $[0.1,1]$\,kg and $g=9.81$. Test splits: in-distribution (ID);
+low friction ($\mu\in[0.06,0.15]$); heavy bodies (1--2.5\,kg); low gravity ($g=4.9$, never seen, and unknown to every model
+including the simulator-based ones, which assume $9.81$); and, for Strike-2, held-out geometry (all bodies about 40\%
+larger). The ID split also stores interventions: the same scene re-simulated with a new $\mu$, mass or damping.
+
+\paragraph{Protocol and metrics.}
+Every model sees the same factual observation and predicts 25 frames (8.3\,Hz) of the counterfactual. We report
+per-Gaussian position error, Chamfer distance, body-centroid trajectory error, collision consistency (predicted versus true
+contact between the struck object and the free box), parameter error ($|\log\hat\theta-\log\theta|$), and PSNR, SSIM~\cite{wang2004ssim}
+and LPIPS~\cite{zhang2018lpips} of gsplat renders of the prediction against renders of the truth. Image metrics are reported
+but never used as evidence of physical understanding. Learned models use three seeds; intervals are paired bootstrap 95\%
+intervals over test scenes of seed-averaged errors. All gates were written down before training (supplementary).
+
+\begin{table}[t]
+\caption{The controlled matrix. One architecture; each row switches one component.}
+\label{tab:matrix}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & Observation & Representation & Physics pathway \\
+\midrule
+E1 & Gaussian positions & oracle bodies & -- \\
+E2 & RGB (gsplat) & oracle bodies & -- \\
+E3 & Gaussians + 3DGS attr. & oracle bodies & -- \\
+E4 & Gaussian positions & per-Gaussian 4DGS field & -- \\
+E5 & Gaussian positions & learned slots & -- \\
+E6 & Gaussians + RGB & (simulator) & $\hat\theta$ (+ MJX) $\rightarrow$ MuJoCo \\
+E7 & Gaussians + RGB & learned slots & $\mathrm{emb}(\hat\theta)$ + MuJoCo rollout \\
+E8 & Gaussians + RGB & learned slots & none, width-matched \\
+\bottomrule
+\end{tabular}
+\end{table}

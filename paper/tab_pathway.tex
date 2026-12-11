@@ -1,0 +1,19 @@
+\begin{table}[t]
+\caption{Where E7's accuracy comes from (Strike-2, per-Gaussian error in mm, mean of 3 seeds). Each row changes only the physics pathway's input at test time.}
+\label{tab:pathway}
+\footnotesize
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Condition & ID & low $\mu$ & heavy & low $g$ & big geo. \\
+\midrule
+E7, simulator input from amortized $\hat\theta$ (default) & 23.7 & 109.3 & 27.0 & 47.9 & 25.2 \\
+E7, simulator input from true $\theta$ (oracle) & 7.9 & 32.7 & 7.9 & 69.7 & 7.8 \\
+E7, simulator input from another scene's $\hat\theta$ & 49.7 & 136.2 & 47.7 & 87.9 & 46.7 \\
+E7, parameter embedding removed & 24.0 & 110.5 & 27.3 & 48.3 & 25.4 \\
+E7, simulator input removed & 91.7 & 271.1 & 97.5 & 153.8 & 88.0 \\
+Simulator alone, amortized $\hat\theta$ (E6) & 22.4 & 105.2 & 26.3 & 46.0 & 24.1 \\
+Simulator alone, true $\theta$ & 0.3 & 0.9 & 0.1 & 66.1 & 0.4 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\caption{Strike-2 (three bodies), counterfactual prediction. Mean over test scenes of the seed-averaged per-Gaussian error; held-out is the mean of the three shifted splits. Coll.: collision consistency. Image metrics are of gsplat renders and are not evidence of physical accuracy. Rows below the line use no learned dynamics; the MJX-refined and random-search rows are evaluated on the scenes they were run on (200 ID, 100 per shifted split), not on the full splits.}
+\label{tab:main}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{Gaussian error (mm) $\downarrow$} & Coll. $\uparrow$ & PSNR $\uparrow$ & LPIPS $\downarrow$ \\
+\cmidrule(lr){2-6}
+Model & ID & low $\mu$ & heavy & low $g$ & held-out & ID & ID & ID \\
+\midrule
+E1 positions & 41.2 & 147.0 & 42.0 & 75.3 & 88.1 & 0.774 & 26.8 & 0.036 \\
+E2 RGB & 50.3 & 192.8 & 50.1 & 90.9 & 111.3 & 0.763 & 25.9 & 0.046 \\
+E3 3DGS attr. & 40.8 & 144.9 & 41.2 & 75.3 & 87.1 & 0.789 & 26.8 & 0.036 \\
+E4 4DGS field & 39.5 & 146.7 & 39.6 & 73.2 & 86.5 & 0.698 & 28.5 & 0.035 \\
+E5 learned slots & 42.2 & 156.4 & 43.1 & 78.0 & 92.5 & 0.756 & 26.9 & 0.038 \\
+E8 no physics (matched) & 42.4 & 155.1 & 42.9 & 78.4 & 92.1 & 0.752 & 26.9 & 0.038 \\
+E7 MOSAIC & 23.7 & 109.3 & 27.0 & 47.9 & 61.4 & 0.886 & 32.8 & 0.018 \\
+\midrule
+E6 simulator, amortized $\hat\theta$ & 22.4 & 105.2 & 26.3 & 46.0 & 59.1 & \textbf{0.890} & 39.3 & 0.018 \\
+E6 simulator, MJX-refined & \textbf{20.4} & 97.6 & \textbf{22.5} & \textbf{43.2} & 54.5 & 0.870 & 39.4 & \textbf{0.016} \\
+E6 simulator, random search (44 evals) & 20.4 & \textbf{75.0} & 23.3 & 43.9 & \textbf{47.4} & 0.880 & \textbf{41.6} & 0.016 \\
+\bottomrule
+\end{tabular}
+\end{table*}

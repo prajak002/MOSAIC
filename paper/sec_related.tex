@@ -1,0 +1,32 @@
+\section{Related Work}
+
+\paragraph{Gaussian scene representations in motion.}
+3D Gaussian Splatting~\cite{kerbl2023gaussian} represents a scene as anisotropic Gaussians rasterised differentiably; we use the
+\texttt{gsplat} implementation~\cite{ye2025gsplat}. Dynamic extensions attach motion to Gaussians, either as per-Gaussian
+deformation fields over time~\cite{wu2024fourdgs} or as persistent Gaussians tracked frame to frame~\cite{luiten2024dynamic}.
+These methods reconstruct observed motion; they do not by themselves predict what happens under a new action.
+Physics-integrated Gaussian methods simulate continuum mechanics directly on Gaussian kernels~\cite{xie2024physgaussian}
+or fit material parameters to video through differentiable simulation~\cite{li2023pacnerf}. MOSAIC differs in two ways:
+Gaussians are bound to articulated rigid bodies rather than continuum particles, and the question we ask is counterfactual
+prediction under hidden physical parameters, with the parameters inferred from a single factual observation.
+
+\paragraph{Learned and structured world models.}
+Latent world models~\cite{ha2018world,hafner2023dreamerv3} predict futures in a learned state space. Object-centric
+models factor the state into slots~\cite{locatello2020slot,kipf2020cswm}, and relational models propagate interactions
+between entities~\cite{battaglia2016interaction,sanchezgonzalez2020learning}. Benchmarks for physical prediction from
+video~\cite{bear2021physion,yi2020clevrer} show that pixel-based predictors often fail to generalise when physical
+parameters change. Our learned body slots follow the slot idea, but slots are rigidly attached to sets of Gaussians,
+and we evaluate them on held-out friction, mass, gravity and geometry.
+
+\paragraph{System identification and differentiable simulation.}
+Inferring physical properties from observation has a long history~\cite{wu2015galileo}. Differentiable simulators make
+gradient-based identification possible~\cite{belbuteperes2018endtoend,degrave2019differentiable,hu2020difftaichi,freeman2021brax};
+we use MuJoCo~\cite{todorov2012mujoco} and its JAX port MJX. A classical result from system
+identification~\cite{ljung1999system,walter1997identification} is that a parameter can be estimated only to the extent that
+the observation is sensitive to it; we make this precise for our benchmark with the Bayesian Cram\'er--Rao bound~\cite{vantrees1968detection}
+and use it to separate weak estimators from unobservable parameters.
+
+\paragraph{Interpretability.}
+Linear probes~\cite{alain2016probes} show whether information is decodable from a representation; causal interventions
+such as activation patching~\cite{meng2022rome} test whether the model uses it. Our Physics Atlas applies both to
+physical variables and verifies every intervention against a re-simulation with the changed parameter.

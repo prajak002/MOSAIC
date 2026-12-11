@@ -1,0 +1,61 @@
+\section{MOSAIC}
+\label{sec:method}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_method}
+\caption{\textbf{MOSAIC.} \emph{Infer} (top): the factual strike is observed as Gaussian tracks; a set transformer
+$\mathcal{E}$ encodes them, softly binds Gaussians to $K$ body slots (shown: argmax slot of the trained model; the two
+halves of the articulated object share one slot, \cref{sec:results}), and infers the hidden parameters $\hat\theta$
+(shown against the true values for this scene). \emph{Predict} (bottom): MuJoCo simulates the new action with an
+amortized $\hat\theta$ and $g=9.81$; a per-slot Procrustes fit turns the simulated Gaussians into slot poses
+$\pi^{sim}_k(t)$; the slot dynamics (right, one step) predict a residual on these poses, and each Gaussian moves rigidly
+with its slot before gsplat rendering $\mathcal{R}$. Flame: trained; snowflake: fixed. The red path is the training loss.
+All images are renders of a real held-out test scene and of the trained model's prediction for it.}
+\label{fig:arch}
+\end{figure*}
+
+\paragraph{Task.}
+A scene contains articulated rigid bodies with hidden physical parameters $\theta$ (friction, masses, joint damping) and
+unknown gravity. The model observes one \emph{factual} rollout: a robot arm executes action $a$ and the bodies move.
+It must then predict the scene's evolution under a \emph{new} action $a'$ in the same scene: a counterfactual that
+requires knowing $\theta$, not just the observed motion. Ground truth is MuJoCo~\cite{todorov2012mujoco}.
+
+\paragraph{Gaussian representation.}
+Each body $b$ carries $N_g=48$ flat Gaussians sampled on its surface in the body frame, with means $\mu^{b}_g$, a fixed
+disc-shaped covariance and a colour. A planar body pose $(x_b,y_b,\psi_b)$ places them in the world;
+gsplat~\cite{ye2025gsplat} renders any configuration differentiably, so image losses and metrics are available for every
+model, including ones that never see images.
+
+\paragraph{Encoders (E1--E3).}
+The position encoder embeds each Gaussian's factual track $\{\mathbf{x}_g(t)\}_{t}$ and runs a two-layer set transformer
+over all Gaussians together with an action token; Gaussians are presented in random order, so their index carries no body
+identity. The 3DGS variant appends colour, scale and normal. The RGB variant sees only the initial Gaussians and a
+CNN-GRU over the rendered factual frames. The full encoder (E7, E8) uses Gaussian tracks with 3DGS attributes plus RGB.
+
+\paragraph{Body binding (E4, E5).}
+With oracle binding, Gaussian $g$ belongs to its true body. With learned binding, an MLP maps $f_g$ to a soft assignment
+$A_{gk}$ over $K$ slots (4 for three bodies, 6 for five) with no body labels; each slot has a pivot (its assignment-weighted
+initial centroid) and predicts an SE(2) trajectory $T_k(t)$, and $\hat{\mathbf{x}}_g(t)=\sum_k A_{gk}\,T_k(t)\,\mathbf{x}_g(0)$.
+Rigid motion is therefore the only way to reduce the loss, which pushes Gaussians that move together into the same slot.
+The 4DGS control instead predicts every Gaussian's displacement independently from a shared temporal state.
+
+\paragraph{Slot dynamics.}
+Slots are updated by a GRU cell at each output step from the new action's tip position relative to the slot pivot, its velocity
+and the slot state, followed by multi-head attention across slots (the only channel for body--body interaction).
+
+\paragraph{Physics pathway (E6, E7).}
+An amortized head infers $\hat\theta$ from $z$ (trained with a supervised parameter loss). E6 uses no learned dynamics at all:
+it re-simulates the new action in MuJoCo with $\hat\theta$, optionally after refinement. E7 keeps the learned slot dynamics and
+adds two inputs: an embedding of $\hat\theta$, and the per-slot SE(2) motion implied by the MuJoCo rollout with $\hat\theta$
+(a weighted Procrustes fit of each slot's Gaussians); the slot head predicts a residual on top of it. This is the slice-1
+lesson made concrete: a residual helps only on top of a correct mechanism (\cref{sec:appendix}).
+
+\paragraph{Differentiable refinement.}
+Starting from $\hat\theta$, we descend the factual-track error through MJX with forward-mode derivatives (the MJX
+constraint solver's \texttt{while\_loop} blocks reverse mode). Tangents become NaN after some contact transitions, so each
+gradient uses only the frames before the first non-finite tangent. MJX and CPU MuJoCo also disagree on some contact-rich
+trajectories (\cref{sec:simgap}); every proposed step is therefore accepted only if the CPU MuJoCo fit improves.
+
+\paragraph{Matched controls.}
+E8 is E7 without the physics pathway, with its width increased so that the parameter count is within 1\% of E7's.

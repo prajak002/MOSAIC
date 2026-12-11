@@ -1,0 +1,13 @@
+\begin{teaserfigure}
+\centering
+\includegraphics[width=\linewidth]{fig_teaser}
+\caption{\textbf{A world model must predict what it has not seen, and that depends on physics it cannot see.}
+(a)~MOSAIC observes one strike of an articulated object and a free box by a robot arm (MuJoCo; trails show body motion).
+(b)~From it, MOSAIC infers hidden friction, masses and hinge damping; the band is the Cram\'er--Rao bound, and the tag gives
+the fraction of scenes in which each parameter is identifiable at all (\cref{sec:ident}). (c)~Under a new strike with heavier
+objects than in training, a width-matched model without physics drifts from the truth (dashed); MOSAIC follows it.
+Numbers: mean per-Gaussian error for this scene. (d)~Physical control lives in the explicit pathway: editing $\hat\theta$
+reduces error against re-simulation, editing the learned latent does not (\cref{sec:atlas}). The scene in (a)--(c) is the
+held-out scene at the 70th percentile of the error gap between the two models, not a best case.}
+\label{fig:teaser}
+\end{teaserfigure}

@@ -1,0 +1,47 @@
+\section{The Physics Atlas: Decodable Is Not Used}
+\label{sec:atlas}
+
+We probe the scene latent $z$ for physical variables and then intervene on it, checking every intervention against a
+MuJoCo re-simulation of the scene with the changed parameter (\cref{fig:atlas}).
+
+\paragraph{Probes.}
+A linear probe recovers log-friction from the latent with $R^2=\ProbeFive$ (E5) and $\ProbeSeven$ (E7), well above a probe on
+the raw factual tracks ($R^2=\ProbeRaw$), and the friction probe transfers across geometry with no loss (fit on small objects,
+test on large ones). On probes alone the latent would look like a physical representation.
+
+\paragraph{Interventions on the latent fail.}
+Steering $z$ along the friction probe direction to the value of a new friction, and patching in the latent of the same
+scene observed at the new friction, cut the counterfactual error by at most \RankOneMax\% and \PatchMax\%, respectively
+(gate S7 requires 30\%). The predicted displacement responds with the right sign (dose--response correlation \DoseCorrSeven)
+but with a magnitude of \DoseShiftPred\,mm against \DoseShiftTrue\,mm in the re-simulation. Steering along the contact
+direction changes the predicted collision rate by \SteerContact{} percentage points, no more than a random direction of
+the same norm. The latent \emph{encodes} friction and contact but the decoder does not \emph{use} that encoding to produce
+the motion.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_interv}
+\caption{\textbf{Decodable is not used.} One in-distribution scene whose friction is edited from \IntervMu{} to \IntervNewMu{}
+(left: MuJoCo re-simulation before and after). Steering MOSAIC's latent along its linear friction probe leaves the prediction
+unchanged (\IntervSteer\,mm from the new truth; \IntervBefore\,mm before steering); writing the new friction into the physics
+pathway, which re-runs the simulator, brings it to \IntervPath\,mm. Dashed and grey: new truth. Scene: 70th percentile of the
+true displacement caused by the edit, among struck scenes.}
+\label{fig:interv}
+\end{figure*}
+
+\paragraph{Interventions on the physics pathway succeed.}
+Replacing the inferred friction in E7's physics pathway with the new value, and re-running its simulator input, cuts the
+error with respect to the re-simulation by \CutMu\% (gate S6 passes); the same intervention on the struck mass cuts it by
+\CutMass\%, which tracks the weaker observability of mass. Causal control over physical variables resides in the explicit
+pathway, where it can be inspected and edited, not in the learned latent. This is the main interpretability result: a
+representation can carry a variable without that variable being a lever on the output, and only interventions
+distinguish the two.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{atlas}
+\caption{Physics Atlas on Strike-2. Left: linear-probe $R^2$ for physical variables from the latent of E5 and E7, and from the
+raw input. Right: error reduction against re-simulation under interventions; dashed line: the pre-registered 30\% threshold.
+Latent interventions (rank-1 steering, patching) have no effect; physics-pathway interventions do.}
+\label{fig:atlas}
+\end{figure}
